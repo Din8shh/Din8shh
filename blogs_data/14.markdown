@@ -2,9 +2,9 @@
 layout: page
 permalink: /AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/
 ---
-[Go Back](/blog/)
-<h2 style="margin: 0;">AI Doesn't Understand Taste. You Have to Teach It.</h2>
-<h6 style="color: #7D7D7D;">March 2026</h6>
+[Go Back](/blog/){: .back-link}
+<h2 class="post-title">AI Doesn't Understand Taste. You Have to Teach It.</h2>
+<h6 class="post-meta">March 2026</h6>
 
 Most people think working with AI is about writing better prompts. In my experience, that's rarely the real problem.
 
@@ -18,7 +18,7 @@ For a while I assumed this was simply a limitation of the model. But after spend
 
 The issue is rarely capability. The issue is usually missing structure.
 
-<h3 style="margin-top: 1.5em; margin-bottom: 0.3em;">One Good Example Is Rarely Enough</h3>
+<h3>One Good Example Is Rarely Enough</h3>
 
 A common assumption with AI is that if you show the model one good example, it should be able to replicate the quality. In practice, that almost never works.
 
@@ -32,7 +32,7 @@ The model isn't failing randomly.
 
 It's simply trying to solve a complex task without enough guidance on how the process should work.
 
-<h3 style="margin-top: 1.5em; margin-bottom: 0.3em;">Something I Noticed After Repeating This Many Times</h3>
+<h3>Something I Noticed After Repeating This Many Times</h3>
 
 After generating a lot of outputs with AI models, I started noticing a pattern.
 
@@ -46,7 +46,7 @@ It's almost like the model has a few default ways of solving problems, and unles
 
 That observation changed how I started working with these models.
 
-<h3 style="margin-top: 1.5em; margin-bottom: 0.3em;">The Shift: From Prompting to System Design</h3>
+<h3>The Shift: From Prompting to System Design</h3>
 
 Instead of endlessly tweaking prompts, I started thinking about the problem differently.
 
@@ -58,7 +58,7 @@ So I started designing small systems around the model. The idea was simple: brea
 
 Once the ambiguity disappears, the model suddenly performs much better. Not because the model became smarter, but because the path to solving the problem became clearer.
 
-<h3 style="margin-top: 1.5em; margin-bottom: 0.3em;">One Example: Generating Presentations</h3>
+<h3>One Example: Generating Presentations</h3>
 
 One place where this approach worked well was with presentations.
 
@@ -72,7 +72,7 @@ The workflow has three layers:
 
 Separating these layers made the output far more reliable than asking the model to handle everything in a single step.
 
-<h3 style="margin-top: 1.5em; margin-bottom: 0.3em;">Operational Rules Help More Than You Think</h3>
+<h3>Operational Rules Help More Than You Think</h3>
 
 Another improvement came from adding a few simple rules:
 
@@ -82,7 +82,7 @@ Another improvement came from adding a few simple rules:
 
 These sound like small things, but they make a big difference. Without them, the model often jumps directly into execution and produces avoidable errors.
 
-<h3 style="margin-top: 1.5em; margin-bottom: 0.3em;">The More Interesting Insight</h3>
+<h3>The More Interesting Insight</h3>
 
 What I found interesting is that this pattern is not limited to presentations. It shows up in many AI workflows.
 

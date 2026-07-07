@@ -2,9 +2,9 @@
 layout: page
 permalink: /Assumptions_while_building_new_products_in_agri_space/
 ---
-[Go Back](/blog/)
-<h2 style="margin: 0;"> A core assumption that needs to be considered while building new products in agri space</h2>
-<h6 style="color: #7D7D7D;" >September 2024</h6>
+[Go Back](/blog/){: .back-link}
+<h2 class="post-title"> A core assumption that needs to be considered while building new products in agri space</h2>
+<h6 class="post-meta">September 2024</h6>
 We should test farmers' willingness to pay for product offerings from day 1. Or else, it gets difficult to monetize afterwards.
 
 Their willingness to pay for digital products and services is extremely low. It is because most of what they avail for farming is physical in form and in-person.

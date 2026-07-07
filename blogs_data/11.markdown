@@ -2,9 +2,9 @@
 layout: page
 permalink: /My_life_is_a_circle_of_dots/
 ---
-[Go Back](/blog/)
-<h2 style="margin: 0;">My life is a circle of dots</h2>
-<h6 style="color: #7D7D7D;" >September 2024</h6>
+[Go Back](/blog/){: .back-link}
+<h2 class="post-title">My life is a circle of dots</h2>
+<h6 class="post-meta">September 2024</h6>
 <p align="center">
   <img src="../images/circle-of-my-life-2-6713d473ee407.webp" alt="Image 1" style="width: 45%; margin-right: 10px;">
   <img src="/images/Circles of significance.png" alt="Image 2" style="width: 45%;">

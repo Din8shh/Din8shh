@@ -2,9 +2,9 @@
 layout: page
 permalink: /Do_farmers_need_an_exclusive_Social_Media_Platform/
 ---
-[Go Back](/blog/)
-<h2 style="margin: 0;">Do farmers need an exclusive Social Media Platform?</h2>
-<h6 style="color: #7D7D7D;" >October 2022</h6>
+[Go Back](/blog/){: .back-link}
+<h2 class="post-title">Do farmers need an exclusive Social Media Platform?</h2>
+<h6 class="post-meta">October 2022</h6>
 I'm trying to understand Social Media and what motivates users to use particular social media platforms.
 
 I realised apart from very few cases most times a user’s motivation behind using any social platform is similar. It is utility, social capital and network effects of the platform.

@@ -2,9 +2,9 @@
 layout: page
 permalink: /Loyalty_Programs_and_their_relevancy_in_Agritech/
 ---
-[Go Back](/blog/)
-<h2 style="margin: 0;">Loyalty Programs and their relevancy in Agritech.</h2>
-<h6 style="color: #7D7D7D;" >January 2023</h6>
+[Go Back](/blog/){: .back-link}
+<h2 class="post-title">Loyalty Programs and their relevancy in Agritech.</h2>
+<h6 class="post-meta">January 2023</h6>
 Every company benefits from having a loyal customer base, but even companies with world-class products and services also struggle to keep their customers loyal. Loyalty Programs help address this situation. In this piece, I want to give a brief overview of different types of loyalty programs and their relevancy in Agritech.
 
 Book My Show’s superstar. I don't know how many of you are moviegoers, but I'm a sucker for cinema. For a very long time, the only customer benefit BMS offered other than the convenience of booking tickets is discount vouchers. But that isn't enough to keep customers loyal, especially after Covid. So they came up with this interesting Loyalty Program where moviegoers can become Book My Show’s Superstar if they complete 10 transactions in 365 days. Superstar members get exclusive discounts on specific bookings, priority customer support, and Superstar status comes with a validity of 365 days.

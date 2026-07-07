@@ -2,9 +2,9 @@
 layout: page
 permalink: /How_not_to_sell_Digital_Subcriptions_to_Farmers/
 ---
-[Go Back](/blog/)
-<h2 style="margin: 0;">How not to sell Digital Subcriptions to Farmers.</h2>
-<h6 style="color: #7D7D7D;" >December 2022</h6>
+[Go Back](/blog/){: .back-link}
+<h2 class="post-title">How not to sell Digital Subcriptions to Farmers.</h2>
+<h6 class="post-meta">December 2022</h6>
 For the past 2 years, my experiments were around a digital solution for which farmers would pay, repetitively. Whether I figured it out or not is a discussion for some other time.
 
 In this post, I want to talk about why making farmers subscribe to a service is important and why pricing is everything. I'm taking the examples of 2 VC-backed startups that have loyalty instruments in place, Bharat Agri and DeHaat.

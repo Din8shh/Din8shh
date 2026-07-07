@@ -2,101 +2,375 @@
  * Site header
  */
 .site-header {
-  border-top: 5px solid $grey-color-dark;
-  border-bottom: 1px solid $grey-color-light;
-  min-height: $spacing-unit * 1.865;
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
 
-  // Positioning context for the mobile navigation icon
-  position: relative;
+  // Keeps text from bleeding through while scrolling under the bar.
+  @supports (backdrop-filter: blur(8px)) {
+    // Interpolated so libsass (GitHub Pages' legacy builder) emits it verbatim
+    // instead of trying to parse color-mix().
+    background-color: #{"color-mix(in srgb, var(--bg) 85%, transparent)"};
+    backdrop-filter: saturate(1.4) blur(10px);
+  }
+
+  > .wrapper {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: $spacing-unit * 0.5;
+    min-height: 64px;
+  }
+
+  // Narrow screens: title + toggle on the first row, nav on its own row below.
+  @include media-query($on-palm) {
+    > .wrapper {
+      min-height: 0;
+      padding-top: 0.7rem;
+      padding-bottom: 0.5rem;
+      row-gap: 0.3rem;
+    }
+  }
 }
 
 .site-title {
-  @include relative-font-size(1.625);
-  font-weight: 300;
-  line-height: $base-line-height * $base-font-size * 2.25;
-  letter-spacing: -1px;
-  margin-bottom: 0;
-  float: left;
+  font-family: var(--font-serif);
+  font-size: 1.22rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin-right: auto;
+  text-decoration: none;
+  white-space: nowrap;
 
   &,
   &:visited {
-    color: $grey-color-dark;
+    color: var(--text);
+  }
+
+  &:hover {
+    color: var(--accent);
   }
 }
 
 .site-nav {
-  float: right;
-  line-height: $base-line-height * $base-font-size * 2.25;
-
-  .nav-trigger {
-      display: none;
-  }
-
-  .menu-icon {
-    display: none;
-  }
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 
   .page-link {
-    color: $text-color;
-    line-height: $base-line-height;
+    font-family: var(--font-sans);
+    font-size: $small-font-size;
+    font-weight: 450;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    transition: color 0.15s ease, background-color 0.15s ease;
 
-    // Gaps between nav items, but not on the last one
-    &:not(:last-child) {
-      margin-right: 20px;
+    &:hover {
+      color: var(--text);
+      background-color: var(--bg-soft);
+    }
+
+    &[aria-current="page"] {
+      color: var(--text);
+      background-color: var(--bg-soft);
     }
   }
 
   @include media-query($on-palm) {
-    position: absolute;
-    top: 9px;
-    right: $spacing-unit * 0.5;
-    background-color: $background-color;
-    border: 1px solid $grey-color-light;
-    border-radius: 5px;
-    text-align: right;
-
-    label[for="nav-trigger"] {
-      display: block;
-      float: right;
-      width: 36px;
-      height: 36px;
-      z-index: 2;
-      cursor: pointer;
-    }
-
-    .menu-icon {
-      display: block;
-      float: right;
-      width: 36px;
-      height: 26px;
-      line-height: 0;
-      padding-top: 10px;
-      text-align: center;
-
-      > svg {
-        fill: $grey-color-dark;
-      }
-    }
-
-    input ~ .trigger {
-      clear: both;
-      display: none;
-    }
-
-    input:checked ~ .trigger {
-      display: block;
-      padding-bottom: 5px;
-    }
+    order: 3;
+    width: 100%;
+    gap: 0.1rem;
+    // Pull the first pill's padding back so its label lines up with the title.
+    margin-left: -0.45rem;
 
     .page-link {
-      display: block;
-      margin-left: 20px;
-      padding: 5px 10px;
-
-      &:not(:last-child) {
-        margin-right: 0;
-      }
+      padding: 0.35rem 0.45rem;
+      font-size: 14px;
     }
+  }
+}
+
+
+
+/**
+ * Theme toggle
+ */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  margin-left: 0.15rem;
+  padding: 0;
+  color: var(--text-muted);
+  background-color: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease,
+              border-color 0.15s ease;
+
+  &:hover {
+    color: var(--text);
+    background-color: var(--bg-soft);
+    border-color: var(--border-strong);
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  // Show the icon for the theme the button will switch *to*.
+  .icon-moon { display: block; }
+  .icon-sun  { display: none; }
+}
+
+[data-theme="dark"] .theme-toggle {
+  .icon-moon { display: none; }
+  .icon-sun  { display: block; }
+}
+
+
+
+/**
+ * Page content
+ */
+.page-content {
+  padding: $spacing-unit * 1.75 0 $spacing-unit * 2.5;
+  flex: 1;
+
+  @include media-query($on-palm) {
+    padding: $spacing-unit * 1.15 0 $spacing-unit * 1.75;
+  }
+}
+
+.page-heading {
+  font-size: 2.15rem;
+}
+
+
+
+/**
+ * Home
+ */
+.home {
+  > h1:first-child,
+  > .page-heading {
+    margin-bottom: $spacing-unit * 0.75;
+  }
+
+  // The intro portrait.
+  p > img[src*="dinesh"] {
+    border-radius: 50%;
+    margin-bottom: $spacing-unit * 0.35;
+    box-shadow: var(--shadow);
+  }
+}
+
+
+
+/**
+ * Post / page article
+ */
+.post-header {
+  margin-bottom: $spacing-unit * 0.55;
+}
+
+.post-title,
+.post-content h1 {
+  font-size: 2.15rem;
+  letter-spacing: -0.024em;
+  line-height: 1.18;
+  margin-bottom: 0;
+
+  @include media-query($on-palm) {
+    font-size: 1.85rem;
+  }
+}
+
+.post-meta {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: $small-font-size;
+  font-weight: 450;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.post-content {
+  margin-bottom: $spacing-unit;
+  color: var(--text-soft);
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--text);
+  }
+
+  // Dates and "last updated" notes are marked up as bare h5/h6 in this site.
+  > h5,
+  > h6 {
+    font-family: var(--font-sans);
+    font-weight: 450;
+    font-size: $small-font-size;
+    letter-spacing: 0.01em;
+    color: var(--text-muted);
+    margin-top: 0.35em;
+  }
+
+  > i:last-child,
+  > p > i:last-child {
+    color: var(--text-faint);
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+
+
+/**
+ * Post list (index of writing)
+ */
+.post-list-heading {
+  font-size: 1.6rem;
+}
+
+.post-list {
+  margin-left: 0;
+  list-style: none;
+
+  > li {
+    margin-bottom: $spacing-unit * 0.75;
+    padding-bottom: $spacing-unit * 0.75;
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+
+.post-link {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.rss-subscribe {
+  font-family: var(--font-sans);
+  font-size: $small-font-size;
+  color: var(--text-muted);
+}
+
+
+
+/**
+ * Writing index
+ */
+.writing-list {
+  margin-left: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+
+.writing-link {
+  font-size: 1.05rem;
+  color: var(--text);
+  text-decoration: none;
+  flex: 1 1 auto;
+  text-wrap: pretty;
+
+  &:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+}
+
+.writing-date {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: var(--text-faint);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+
+
+/**
+ * "Last updated on …" notes
+ */
+.page-updated {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  color: var(--text-faint);
+
+  i, em {
+    font-style: normal;
+  }
+}
+
+// Only the sign-off variant needs breathing room above it; the ones at the top
+// of a page sit tight under the heading.
+.page-updated:last-child {
+  margin-top: $spacing-unit;
+}
+
+
+
+/**
+ * "Go Back" links — the site puts a bare link on its own line at the top of
+ * most pages. Style it as a quiet breadcrumb.
+ */
+.back-link {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: $small-font-size;
+  font-weight: 450;
+  color: var(--text-muted);
+  text-decoration: none;
+  margin-bottom: $spacing-unit * 0.55;
+
+  &::before {
+    content: "\2190";
+    margin-right: 0.4em;
+  }
+
+  &:hover {
+    color: var(--accent);
   }
 }
 
@@ -106,150 +380,35 @@
  * Site footer
  */
 .site-footer {
-  border-top: 1px solid $grey-color-light;
-  padding: $spacing-unit 0;
-}
-
-.footer-heading {
-  @include relative-font-size(1.125);
-  margin-bottom: $spacing-unit * 0.5;
-}
-
-.contact-list,
-.social-media-list {
-  list-style: none;
-  margin-left: 0;
-}
-
-.footer-col-wrapper {
-  @include relative-font-size(0.9375);
-  color: $grey-color;
-  margin-left: -$spacing-unit * 0.5;
-  @extend %clearfix;
-}
-
-.footer-col {
-  float: left;
-  margin-bottom: $spacing-unit * 0.5;
-  padding-left: $spacing-unit * 0.5;
-}
-
-.footer-col-1 {
-  width: -webkit-calc(35% - (#{$spacing-unit} / 2));
-  width:         calc(35% - (#{$spacing-unit} / 2));
-}
-
-.footer-col-2 {
-  width: -webkit-calc(20% - (#{$spacing-unit} / 2));
-  width:         calc(20% - (#{$spacing-unit} / 2));
-}
-
-.footer-col-3 {
-  width: -webkit-calc(45% - (#{$spacing-unit} / 2));
-  width:         calc(45% - (#{$spacing-unit} / 2));
-}
-
-@include media-query($on-laptop) {
-  .footer-col-1,
-  .footer-col-2 {
-    width: -webkit-calc(50% - (#{$spacing-unit} / 2));
-    width:         calc(50% - (#{$spacing-unit} / 2));
-  }
-
-  .footer-col-3 {
-    width: -webkit-calc(100% - (#{$spacing-unit} / 2));
-    width:         calc(100% - (#{$spacing-unit} / 2));
-  }
-}
-
-@include media-query($on-palm) {
-  .footer-col {
-    float: none;
-    width: -webkit-calc(100% - (#{$spacing-unit} / 2));
-    width:         calc(100% - (#{$spacing-unit} / 2));
-  }
-}
-
-
-
-/**
- * Page content
- */
-.page-content {
-  padding: $spacing-unit 0;
-  flex: 1;
-}
-
-.page-heading {
-  @include relative-font-size(2);
-}
-
-.post-list-heading {
-  @include relative-font-size(1.75);
-}
-
-.post-list {
-  margin-left: 0;
-  list-style: none;
-
-  > li {
-    margin-bottom: $spacing-unit;
-  }
-}
-
-.post-meta {
+  border-top: 1px solid var(--border);
+  padding: $spacing-unit * 1.15 0;
+  font-family: var(--font-sans);
   font-size: $small-font-size;
-  color: $grey-color;
-}
+  color: var(--text-muted);
 
-.post-link {
-  display: block;
-  @include relative-font-size(1.5);
-}
+  a {
+    color: var(--text-muted);
+    text-decoration-color: var(--border-strong);
 
-
-
-/**
- * Posts
- */
-.post-header {
-  margin-bottom: $spacing-unit;
-}
-
-.post-title {
-  @include relative-font-size(2.625);
-  letter-spacing: -1px;
-  line-height: 1;
-
-  @include media-query($on-laptop) {
-    @include relative-font-size(2.25);
-  }
-}
-
-.post-content {
-  margin-bottom: $spacing-unit;
-
-  h2 {
-    @include relative-font-size(2);
-
-    @include media-query($on-laptop) {
-      @include relative-font-size(1.75);
+    &:hover {
+      color: var(--accent);
     }
   }
+}
 
-  h3 {
-    @include relative-font-size(1.625);
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
 
-    @include media-query($on-laptop) {
-      @include relative-font-size(1.375);
-    }
+  p {
+    margin-bottom: 0;
   }
+}
 
-  h4 {
-    @include relative-font-size(1.25);
-
-    @include media-query($on-laptop) {
-      @include relative-font-size(1.125);
-    }
-  }
+.footer-social {
+  display: flex;
+  gap: 1rem;
 }

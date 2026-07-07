@@ -2,9 +2,9 @@
 layout: page
 permalink: /India's_live_entertainment_market_revolution/
 ---
-[Go Back](/blog/)
-<h2 style="margin: 0;"> India's live entertainment market revolution</h2>
-<h6 style="color: #7D7D7D;" >September 2024</h6>
+[Go Back](/blog/){: .back-link}
+<h2 class="post-title"> India's live entertainment market revolution</h2>
+<h6 class="post-meta">September 2024</h6>
 Today, Coldplay concert tickets sold out in record time, with over 1,000,000 people waiting in Book My Show's digital queue for the lottery. For context, that’s ₹700 crore worth of tickets!
 
 Similarly, we saw the same demand when Dua Lipa’s concert sold out within minutes, and Diljit’s concert tickets were gone in just 30 SECONDS on Zomato.

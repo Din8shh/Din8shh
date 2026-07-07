@@ -3,9 +3,16 @@ layout: page
 title: blog
 permalink: /blog/
 ---
-[Go Back]({{ site.baseurl }}/)
-<h5>(Last updated on October 27, 2024)</h5>
+[Go Back]({{ site.baseurl }}/){: .back-link}
+
+<p class="page-updated">Last updated on 7 August, 2026</p>
+
 {% assign sorted_entries = site.data.blogs_data | reverse %}
-{% for entry in sorted_entries %}
-  {{ entry.date }} [{{ entry.title }}]({{ entry.link }})  
-{% endfor %}
+<ul class="writing-list">
+  {% for entry in sorted_entries %}
+  <li>
+    <a class="writing-link" href="{{ entry.link | relative_url }}">{{ entry.title | strip }}</a>
+    <span class="writing-date">{{ entry.date }}</span>
+  </li>
+  {% endfor %}
+</ul>
