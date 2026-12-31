@@ -46,17 +46,10 @@ jobs:
           path: _site
 
   deploy:
+    # Proof only. Same `needs` as the real job, but it runs on any branch and
+    # publishes nothing, so a skip can only come from the failed check.
     name: Deploy
     needs: check
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - run: echo "The real deploy would start here"
