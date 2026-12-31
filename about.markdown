@@ -14,3 +14,5 @@ In December 2020, I **founded** my own startup, *Farmer Amigo*, in Rural Bengalu
 Subsequently, I moved to Delhi NCR to join a venture-backed agri-startup as part of their **Product team.** There, I developed farmer-facing products and led user research before returning to Bengaluru for my current role.
 
 Feel free to connect with me if you're an operator or building solutions in the AgriTech or agricultural inputs space. You can find me on [X (formerly Twitter)](https://x.com/din8sh) and [LinkedIn.](https://www.linkedin.com/in/din8sh/)
+
+[A link that leads nowhere](/nope/)
