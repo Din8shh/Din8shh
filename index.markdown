@@ -29,7 +29,6 @@ latest:
 
 contact:
   heading: Get in touch
-  rss: RSS
 ---
 
 <header class="intro">
@@ -74,4 +73,4 @@ contact:
 </section>
 {% endif %}
 
-{% include contact-card.html heading=page.contact.heading rss=page.contact.rss %}
+{% include contact-card.html heading=page.contact.heading %}

@@ -1,7 +1,6 @@
 {%- comment -%}
   The "Get in touch" card, shared by About and Home. The sentence and channels
-  come from _data/profile.yml. Pass heading, and rss with a label to add the
-  feed, which shows only once it has entries.
+  come from _data/profile.yml. Pass heading.
 {%- endcomment -%}
 <section class="block card">
   <h2>{{ include.heading | escape }}</h2>
@@ -10,8 +9,5 @@
     {%- for channel in site.data.profile.channels %}
     <li><a href="{{ channel.url }}" rel="me">{{ channel.name | escape }}</a></li>
     {%- endfor %}
-    {%- if include.rss and site.posts.size > 0 %}
-    <li><a href="{{ "/feed.xml" | relative_url }}">{{ include.rss | escape }}</a></li>
-    {%- endif %}
   </ul>
 </section>
