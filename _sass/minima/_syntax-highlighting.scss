@@ -5,9 +5,9 @@
  * along with everything else.
  */
 :root {
-  --code-comment: #8a887e;
+  --code-comment: var(--text-muted);
   --code-keyword: #8a3d8f;
-  --code-string:  #3f7a34;
+  --code-string:  #3a7230;
   --code-number:  #9a3f1b;
   --code-name:    #2a5b8f;
   --code-error:   #a61717;
@@ -16,7 +16,6 @@
 }
 
 [data-theme="dark"] {
-  --code-comment: #7d7b71;
   --code-keyword: #d69cdd;
   --code-string:  #9ecb8a;
   --code-number:  #e0a06c;
@@ -59,5 +58,5 @@
   .gh, .gu           { color: var(--text-muted); }
   .gr, .gt           { color: var(--code-error); }
   .go, .gp           { color: var(--text-muted); }
-  .w                 { color: var(--text-faint); }
+  .w                 { color: var(--text-muted); }
 }

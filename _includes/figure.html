@@ -1,0 +1,15 @@
+{%- comment -%}
+  One image with real dimensions, a description and an optional caption.
+
+  {% raw %}{% include figure.html src="/images/name.png" alt="What it shows" width="1277" height="830" %}{% endraw %}
+
+  Optional: caption="..." and diagram=true, for line drawings on white, which
+  invert in dark mode. Never set diagram on a photo. For two images side by
+  side, wrap two figures in <div class="figure-pair">.
+{%- endcomment -%}
+<figure>
+  <img src="{{ include.src | relative_url }}" alt="{{ include.alt | escape }}" width="{{ include.width }}" height="{{ include.height }}" loading="lazy" decoding="async"{% if include.diagram %} class="diagram"{% endif %}>
+  {%- if include.caption %}
+  <figcaption>{{ include.caption | escape }}</figcaption>
+  {%- endif %}
+</figure>
