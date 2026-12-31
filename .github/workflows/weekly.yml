@@ -1,0 +1,33 @@
+# Looks for dead links to other sites and an About page that has gone stale.
+# A failed run is the message: GitHub emails it, and nothing on the site changes.
+name: Weekly look
+
+on:
+  schedule:
+    # Mondays at 09:00 in India. GitHub runs this on main only.
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/weekly.yml
+      - script/weekly
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Links and About page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LANG: C.UTF-8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - run: bundle exec jekyll build --strict_front_matter
+      - run: script/weekly

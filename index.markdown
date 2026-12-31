@@ -1,27 +1,28 @@
 ---
 layout: home
-description: "Welcome to my personal blog where I share insights and experiences."
+title: "Dinesh Yadav: agritech, agri inputs and AI"
+redirect_from: /people_i_follow/
+description: Dinesh Yadav works at UPL on services for farmers, writes about agritech, agri inputs and AI, and uses AI every day. Read the latest articles.
 ---
 
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-N48S70CJWC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-N48S70CJWC');
-</script>
-
-![itsme](images/dinesh.jpg){: style="width: 132px; height: 132px; object-fit: cover;"}
+![Illustrated portrait of Dinesh Yadav, with one side of the face fading into a pale background.]({{ "/images/dinesh.jpg" | relative_url }}){: .portrait width="400" height="400"}
 
 # Hi, I’m Dinesh 👋
 
-- I work at <a href="https://www.upl-ltd.com/" target="_blank">UPL</a>, building the future of sustainable agriculture — across farm services, supply chains, and agri-input innovation. You can find my credentials [here]({{site.baseurl}}/about/).
-- You can find my writings [here](/blog/). I write primarily on [agritech](/agri_tech/) and [AI](/ai/), but I also share [random musings](/random_musings/) from time to time.
-- I write unfiltered. You can find my hot takes on [agri inputs]({{site.baseurl}}/agri_inputs/), AI in agriculture, and software product management in agriculture [here](/product_management_posts/).
-- I’m obsessed with how AI is reshaping knowledge work — I use it daily and write about what actually works.
-- You can find the people I follow [here]({{site.baseurl}}/people_i_follow/).
-- You can find me on <a href="https://twitter.com/din8sh" target="_blank">X</a> and <a href="https://linkedin.com/in/din8sh" target="_blank">LinkedIn</a>.
+I work in agriculture, I write about it, and I’m exploring what technology and AI can do for farmers.
 
-<p class="page-updated"><i>last updated on august 7, 2026</i></p>
+- **Work.** I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}). I work on farm mechanisation services for farmers. [More about my work]({{ "/about/" | relative_url }}).
+- **Writing.** I write unfiltered about [agritech]({{ "/agri_tech/" | relative_url }}), [agri inputs]({{ "/agri_inputs/" | relative_url }}) and [AI]({{ "/ai/" | relative_url }}).
+- **Exploring.** I’m digging into agritech and AI. I use AI every day and build small tools to learn what actually works.
+
+## Latest writing
+
+{% include post-rows.html posts=site.posts limit=5 format="medium" %}
+
+<p class="more"><a href="{{ "/blog/" | relative_url }}">All {{ site.posts.size }} articles</a></p>
+
+<ul class="link-row" aria-label="Find me">
+{%- for channel in site.data.profile.channels %}
+<li><a href="{{ channel.url }}" rel="me">{{ channel.name | escape }}</a></li>
+{%- endfor %}
+</ul>

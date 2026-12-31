@@ -1,0 +1,55 @@
+---
+layout: default
+---
+{%- assign topic = site.data.topics | where: "slug", page.topic | first -%}
+{%- assign minutes = content | strip_html | number_of_words | divided_by: 200.0 | ceil -%}
+{%- include logic/keep-reading.html -%}
+<article class="post">
+
+  <header class="post-header">
+    <a class="back-link" href="{{ "/blog/" | relative_url }}">Writing</a>
+    {%- if topic %}
+    <p class="topic-line"><a class="topic-label" href="{{ topic.url | relative_url }}">{{ topic.name | escape }}</a></p>
+    {%- endif %}
+    <h1 class="post-title">{{ page.title | escape }}</h1>
+    <p class="post-meta"><time datetime="{% include logic/post-date.html post=page format="machine" %}">{% include logic/post-date.html post=page format="long" %}</time> · {{ minutes }} min read</p>
+    {%- if page.updated %}
+    <p class="page-updated">Last updated <time datetime="{{ page.updated | date: "%Y-%m-%d" }}">{{ page.updated | date: "%-d %B %Y" }}</time></p>
+    {%- endif %}
+  </header>
+
+  <div class="post-content">
+    {{ content }}
+  </div>
+
+</article>
+
+<hr class="end-rule">
+
+<aside class="card author-note" aria-label="About the author">
+  <img class="portrait portrait--small" src="{{ "/images/dinesh.jpg" | relative_url }}" alt="" width="400" height="400" loading="lazy">
+  <div>
+    <p>{{ site.data.article.author_note | escape }}</p>
+    <ul class="link-row">
+      <li><a href="{{ "/about/" | relative_url }}">More about my work</a></li>
+      {%- for channel in site.data.profile.channels %}
+      <li><a href="{{ channel.url }}" rel="me">{{ channel.name | escape }}</a></li>
+      {%- endfor %}
+      <li><a href="{{ "/feed.xml" | relative_url }}">RSS</a></li>
+    </ul>
+  </div>
+</aside>
+
+{%- if keep_reading.size > 0 %}
+<section>
+  <h2 class="section-label">Keep reading</h2>
+  {% include post-rows.html posts=keep_reading format="medium" %}
+</section>
+{%- endif %}
+
+<p class="link-row exit-links">
+  {%- if topic %}
+  <a href="{{ topic.url | relative_url }}">More on {{ topic.name | escape }}</a>
+  {%- endif %}
+  <a href="{{ "/blog/" | relative_url }}">All writing</a>
+</p>

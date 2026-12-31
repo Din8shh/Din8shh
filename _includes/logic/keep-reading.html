@@ -1,0 +1,9 @@
+{%- comment -%}
+  Sets `keep_reading` to three posts and prints nothing. Posts on the same topic
+  come first, newest first, then the newest from other topics. The post being
+  read is never one of them.
+{%- endcomment -%}
+{%- assign keep_reading_others = site.posts | where_exp: "item", "item.url != page.url" -%}
+{%- assign keep_reading_same = keep_reading_others | where_exp: "item", "item.topic == page.topic" -%}
+{%- assign keep_reading_rest = keep_reading_others | where_exp: "item", "item.topic != page.topic" -%}
+{%- assign keep_reading = keep_reading_same | concat: keep_reading_rest | slice: 0, 3 -%}

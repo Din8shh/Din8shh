@@ -1,16 +1,72 @@
 ---
-layout: page
-title: about
+layout: profile
+title: About
 permalink: /about/
---- 
-Hi, I'm Dinesh, an AgriTech operator with over 5 years of experience, currently working at the intersection of agricultural inputs and farm mechanization as **Manager - New Business** at an AgriTech company based in Bengaluru, India.
+redirect_from:
+  - /what_im_doin_now/
+  - /uses_this/
+description: Dinesh Yadav’s work at UPL, writing and experiments with AI, the jobs that came before, and three articles to start with.
 
-### A Quick Look Into My Career So Far
+# The words on this page live here: the summary and "What I do" below the second
+# dashed line, the lists above it. The contact sentence and the channels live in
+# _data/profile.yml.
+updated: 2026-12-31
+updated_label: Updated
 
-I began my career as a **Field Assistant** at an *agricultural input company* in October 2019.
+# Newest first. Leave text out for a row with no description.
+experience:
+  heading: Experience
+  rows:
+    - dates: Apr 2024 to now
+      role: Manager, Growth Strategies
+      organisation: UPL
+    - dates: Sep 2022 to Apr 2024
+      role: Associate Product Manager, then Product Manager
+      organisation: FarMart, Delhi NCR
+      text: I led user research and built a crop calendar and a weather feature for farmers.
+    - dates: Dec 2020 to Sep 2022
+      role: Founder
+      organisation: Farmer Amigo, rural Bengaluru
+      text: >-
+        We served over 2,000 farmers and delivered agri inputs (what farmers buy
+        to grow a crop) within 24 hours. We paused for lack of funding.
+    - dates: Oct 2019 to 2020
+      role: Field Assistant
+      organisation: SWAL Corporation, a UPL company
+      text: I visited farmers’ fields and ran product trials with farmers and dealers around Hosur, Tamil Nadu.
+    - dates: 2015 to 2019
+      role: B.Sc in Agriculture
+      organisation: PGP College of Agricultural Sciences
 
-In December 2020, I **founded** my own startup, *Farmer Amigo*, in Rural Bengaluru. At Farmer Amigo, I built farming communities where each group of 20 farmers was led by a farmer partner. This structure enabled us to efficiently deliver multiple services, starting with 24-hour delivery of agricultural inputs. We introduced a simple monthly farmer membership plan (₹199/month) that included crop advisory, weather advisory, and door-delivery of agricultural inputs. The operations scaled to serve over 2,000 farmers before we had to pause in September 2022 due to funding constraints.
+# Two to four results. With no rows, the whole section disappears.
+selected_work:
+  heading: Selected work
+  rows:
+    - fact: ₹199 a month
+      label: "A farmer’s membership at Farmer Amigo: crop advice, weather advice and doorstep delivery."
+    - fact: 1,300+ agriculture students
+      label: From 13 states, in my volunteer-run Discord community, started in 2020.
 
-Subsequently, I moved to Delhi NCR to join a venture-backed agri-startup as part of their **Product team.** There, I developed farmer-facing products and led user research before returning to Bengaluru for my current role.
+contact:
+  heading: Get in touch
+---
 
-Feel free to connect with me if you're an operator or building solutions in the AgriTech or agricultural inputs space. You can find me on [X (formerly Twitter)](https://x.com/din8sh) and [LinkedIn.](https://www.linkedin.com/in/din8sh/)
+I work at UPL, which sells farmers around the world seeds and products that protect their crops. There I work on farm mechanisation. I also write here about agritech, agri inputs and AI, and I’m exploring what technology and AI can do for farmers.
+
+## What I do
+
+### Work
+
+I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}), in Bengaluru, since April 2024. I work on farm mechanisation: farmers book services such as crop spraying by the acre. I work on pricing, costs and the yearly budget, on finding new customers and bringing past ones back, and on new services such as equipment leasing. I have also acted as product manager for crop monitoring projects, where we bring farmers on board and advise them through the season.
+
+### Writing
+
+I write unfiltered about [agritech]({{ "/agri_tech/" | relative_url }}) (technology for farming), [agri inputs]({{ "/agri_inputs/" | relative_url }}) and [AI]({{ "/ai/" | relative_url }}). I have written here since October 2022, mostly to understand a subject better.
+
+{% comment %} The three articles are the posts marked featured: true, newest first. {% endcomment %}
+{% assign chosen = site.posts | where: "featured", true %}
+{% include post-rows.html posts=chosen limit=3 format="medium" %}
+
+### Exploring
+
+I use AI every day and build small tools around it to learn what actually works. One of them turns raw text into presentations, and [I wrote up what it taught me]({{ "/AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/" | relative_url }}).

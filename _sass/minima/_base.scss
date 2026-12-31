@@ -72,6 +72,22 @@ main {
   display: block;
 }
 
+// Takes focus from the skip link only, so it needs no ring of its own.
+main:focus {
+  outline: 0;
+}
+
+// Jump targets stop 16px below the sticky header, which is taller on phones
+// because the navigation takes a second row.
+main,
+[id] {
+  scroll-margin-top: 5rem;
+
+  @include media-query($on-palm) {
+    scroll-margin-top: 7.5rem;
+  }
+}
+
 
 
 /**
@@ -239,7 +255,7 @@ blockquote {
  */
 pre, code {
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: max(14px, 0.85em);
   font-feature-settings: normal;
   background-color: var(--bg-inset);
   border: 1px solid var(--border);
@@ -256,6 +272,7 @@ pre {
   line-height: 1.55;
 
   > code {
+    font-size: inherit;
     border: 0;
     padding: 0;
     background: transparent;

@@ -1,0 +1,100 @@
+# din8sh.com
+
+The personal site and blog of Dinesh Yadav, built with [Jekyll](https://jekyllrb.com).
+
+## Publish a post
+
+Add one file to `_posts/`. Its name is the date and the address: `2027-01-05-how-credit-reaches-a-farmer.md` is published at `din8sh.com/blog/how-credit-reaches-a-farmer/`. Use lower case, with hyphens between words.
+
+```markdown
+---
+title: How credit reaches a farmer
+date: 2027-01-05
+topic: agri-inputs
+description: One sentence of 50 to 155 characters, for search results and shared links.
+---
+
+The post starts here. Leave out the title, because the page prints it.
+
+## A heading inside the post
+
+Link to another post like this: [fake products]({% post_url 2024-11-17-fake-agri-input-products %}).
+```
+
+`topic` is one of `agritech`, `agri-inputs`, `ai` or `notes`. If a line's text contains a colon followed by a space, put the text in double quotes.
+
+You can do this on GitHub: open `_posts`, choose **Add file**, then **Create new file**, and commit to `main`. The post is live a few minutes later, on the writing list, its topic page, the home page, the feed and the sitemap. If something is wrong, the check fails, GitHub emails you, and the site stays as it was. The message names the file and the field.
+
+- **Schedule it.** Give it a future date. It appears just after midnight India time on that day.
+- **Keep a draft.** Put it in `_drafts/` without the date in its name.
+- **Add a picture.** Put the file in `images/` and copy the line at the top of `_includes/figure.html`.
+- **Correct a live post.** Edit the file, and add `updated: 2027-01-20` if the change matters to readers. Don't rename it.
+- **Choose the articles under "Start here".** They are the three posts with `featured: true`.
+
+This repository is public, so anyone can read drafts and scheduled posts on GitHub.
+
+## Undo a change
+
+- **Take a post down.** Delete its file from `_posts/` on GitHub and commit.
+- **Undo a pull request.** Open it on GitHub, choose **Revert**, and merge the pull request that this creates.
+- **Undo any other commit.** Run `git revert COMMIT`, then `git push`.
+
+Each one builds and checks the site again, and the earlier version is live a few minutes later. If the check itself is what fails, the live site has not changed, so there is nothing to undo.
+
+## Run it on your computer
+
+You need Ruby 3.3.
+
+```sh
+bundle install
+bundle exec jekyll serve    # opens at http://localhost:4000
+```
+
+If the build stops with an "invalid byte sequence" error, run `export LANG=C.UTF-8` first.
+
+## Check it
+
+```sh
+bundle exec jekyll build
+script/check
+```
+
+To check the build that gets published, run `export JEKYLL_ENV=production` first.
+
+`script/check` fails on:
+
+- a link or image that leads nowhere
+- a page with almost no text, or with placeholder text
+- a page without exactly one main heading
+- a title or description that is missing or shared, or a description outside 50 to 155 characters
+- a page that counts visits twice, or not at all in a production build, or that counts them in any other build
+- a page that loads a font, image or script from another site, apart from analytics
+- a page without a tab icon, or without a share image of 1200 by 630 that is under 300 KB
+- a Home or About page that no longer gives the role in `_data/profile.yml`, or whose description no longer names the employer
+- a post with a missing field, an unknown topic, a badly formed file name or a date that differs from its file name
+- an address in `test/addresses.txt` that no longer does what its line says
+- a link to an address that only forwards to another one
+
+Failures that existed before the check did are listed in `script/known-failures.txt`. When you fix one, delete its line.
+
+## Addresses
+
+A new post is published at `/blog/<words-from-its-file-name>/`. Don't rename the file once the post is live.
+
+The 13 older articles and the topic pages keep the addresses they have. `test/addresses.txt` lists every address that was live before the relaunch and what it must do: open, or forward to another page. To retire a page, add its address to `redirect_from` on the page that replaces it, and change its line in that file.
+
+## How a change reaches the site
+
+The workflow in `.github/workflows/site.yml` builds and checks every pull request. On `main` it also publishes the site, but only when the check passes. It runs once a day at 00:05 India time too, so a post dated today appears without a push.
+
+This depends on one repository setting: **Settings**, **Pages**, **Build and deployment**, **Source** must read **GitHub Actions**. If it is set back to **Deploy from a branch**, GitHub builds `main` by itself and publishes it without the check, so a broken page can go live. To repair that, choose **GitHub Actions** again, then open the Actions tab, choose **Site**, and press **Run workflow** on `main`.
+
+At launch, if you use Google Search Console, submit `https://din8sh.com/sitemap.xml` there and remove the old `/sitemaps.xml`.
+
+On Mondays, `.github/workflows/weekly.yml` looks for dead links to other sites, and for an About page not updated for 180 days. When it finds one the run fails and GitHub emails you. The site itself is not affected.
+
+GitHub pauses both after 60 days without a commit. Turn them back on in the Actions tab.
+
+## Preview
+
+`script/preview` builds the site into `_preview`, with drafts and future posts and without analytics. Its links are relative, so it works from any folder.

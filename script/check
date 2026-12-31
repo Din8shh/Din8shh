@@ -1,0 +1,361 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Checks the built site and the post files. A failure here blocks the deploy.
+#
+#   script/check            check _site (build it first)
+#   script/check DIR        check another build folder
+#
+# Failures that are already known are listed in script/known-failures.txt. The
+# check fails on anything that is not in that list, and also on a listed line
+# that no longer fails, so the list can only shrink.
+
+require "bundler/setup"
+require "date"
+require "html-proofer"
+require "nokogiri"
+require "uri"
+require "yaml"
+
+ROOT = File.expand_path("..", __dir__)
+SITE = File.expand_path(ARGV[0] || "_site", Dir.pwd)
+KNOWN_FILE = File.join(ROOT, "script/known-failures.txt")
+ADDRESSES_FILE = File.join(ROOT, "test/addresses.txt")
+LIVE = "https://din8sh.com"
+
+MIN_TEXT = 150
+DESCRIPTION = (50..155)
+SHARE_SIZE = [1200, 630].freeze
+SHARE_BYTES = 300 * 1024
+# Phrases that never belong in finished text.
+PLACEHOLDER_TEXT = /will be updated|coming soon|lorem ipsum/i
+# Fine inside a sentence, a placeholder when it is a whole heading or link.
+PLACEHOLDER_LABEL = /\A(new post|untitled|todo)\z/i
+BANNED_META = /powered by jekyll/i
+POST_FILE = /\A\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.(md|markdown)\z/
+
+abort "script/check: #{SITE} does not exist. Run `bundle exec jekyll build` first." unless Dir.exist?(SITE)
+
+# Each failure is { key:, note: }. The key goes in known-failures.txt, so it
+# names the rule and the page and stays the same when the wording changes.
+@failures = []
+
+def fail!(rule, where, note, detail = nil)
+  @failures << { key: [rule, where, detail].compact.join(" "), note: note }
+end
+
+def squish(text)
+  text.to_s.gsub(/[[:space:]]+/, " ").strip
+end
+
+def url_for(file)
+  file.delete_prefix(SITE).sub(%r{index\.html\z}, "")
+end
+
+def html(file)
+  Nokogiri::HTML5(File.read(file, encoding: "UTF-8"))
+end
+
+def refresh(doc)
+  doc.css("meta[http-equiv]").find { |meta| meta["http-equiv"].casecmp?("refresh") }
+end
+
+# The address on this site that a link leads to, or nil for any other link.
+def internal(link, from)
+  uri = URI.join(LIVE, URI::DEFAULT_PARSER.escape(from), link.strip)
+  uri.to_s.start_with?("#{LIVE}/") ? URI::DEFAULT_PARSER.unescape(uri.path) : nil
+rescue URI::Error
+  nil # html-proofer reports links that cannot be read.
+end
+
+# --- Links, images and scripts, through html-proofer ------------------------
+
+proofer = HTMLProofer.check_directory(
+  SITE,
+  checks: %w[Links Images Scripts],
+  disable_external: true,
+  enforce_https: false,
+  # The site's own absolute addresses, in canonical links, are checked as files.
+  swap_urls: { %r{\Ahttps://din8sh\.com(?=/|\z)} => "" },
+  log_level: :fatal
+)
+begin
+  # html-proofer prints its own report and exits when it finds something. This
+  # script reports instead, so both are held back.
+  stdout = $stdout.dup
+  stderr = $stderr.dup
+  $stdout.reopen(File::NULL)
+  $stderr.reopen(File::NULL)
+  proofer.run
+rescue SystemExit
+  nil
+ensure
+  $stdout.reopen(stdout)
+  $stderr.reopen(stderr)
+end
+
+proofer.failed_checks.each do |failure|
+  target = failure.description[/(?:internally linking to|internal image|internal script) (\S.*?)(?:, which does not exist| does not exist|;|\z)/, 1]
+  rule = failure.check_name.downcase.start_with?("image") ? "image" : "link"
+  fail!(rule, url_for(File.expand_path(failure.path)), "line #{failure.line}: #{failure.description}", target || failure.description)
+end
+
+# --- Every page -------------------------------------------------------------
+
+built = Dir.glob(File.join(SITE, "**/*.html")).sort.to_h { |file| [url_for(file), html(file)] }
+
+# Pages that only forward to a new address, as { old address => new address }.
+forwards = built.filter_map do |url, doc|
+  meta = refresh(doc)
+  [url, internal(meta["content"].to_s[/url=(.*)\z/i, 1].to_s, url)] if meta
+end.to_h
+
+# What is wrong with a page's share image, or nil. Its address must be a full
+# one, because LinkedIn and X read it from outside the site.
+def share_problem(address)
+  return "names no share image" if address.empty?
+  return "names the share image #{address}, which is not on #{LIVE}" unless address.start_with?("#{LIVE}/")
+
+  file = File.join(SITE, internal(address, "/").to_s)
+  return "names the share image #{address}, which does not exist" unless File.file?(file)
+  return "has a share image of #{File.size(file) / 1024} KB, needs #{SHARE_BYTES / 1024} KB or less" if File.size(file) > SHARE_BYTES
+
+  header = File.binread(file, 24)
+  size = header.start_with?("\x89PNG".b) ? header[16, 8].unpack("NN") : nil
+  "has a share image that is not a PNG of #{SHARE_SIZE.join(' by ')}" unless size == SHARE_SIZE
+end
+
+# The published build counts each visit once. Every other build counts none.
+config = YAML.safe_load(File.read(File.join(ROOT, "_config.yml"), encoding: "UTF-8"))
+analytics = ENV["JEKYLL_ENV"] == "production" && config["google_analytics"] ? 1 : 0
+
+fail!("icon", "/favicon.ico", "does not exist") unless File.file?(File.join(SITE, "favicon.ico"))
+
+titles = Hash.new { |hash, key| hash[key] = [] }
+descriptions = Hash.new { |hash, key| hash[key] = [] }
+pages = 0
+
+built.each do |url, doc|
+  # A forwarding page has nothing to read.
+  next if forwards.key?(url)
+
+  pages += 1
+
+  # Before the text check below, which takes the scripts out of <main>.
+  tags = doc.css('script[src*="googletagmanager.com"]').length
+  configs = doc.css("script:not([src])").sum { |script| script.text.scan(/gtag\(\s*['"]config['"]/).length }
+  fail!("analytics", url, "loads analytics #{tags} times and starts it #{configs} times, needs #{analytics} of each in a #{ENV.fetch('JEKYLL_ENV', 'development')} build") unless [tags, configs] == [analytics, analytics]
+
+  loads = doc.css('script[src], img[src], link[href]:not([rel="canonical"]):not([rel="alternate"])').filter_map { |node| node["src"] || node["href"] }
+  loads.map { |address| address[%r{\A(?:https?:)?//([^/]+)}, 1] }.compact.uniq.each do |host|
+    next if [URI(LIVE).host, "www.googletagmanager.com"].include?(host)
+
+    fail!("outside", url, "loads something from #{host}. Keep the file on this site instead", host)
+  end
+
+  main = doc.at_css("main")
+
+  doc.css("a[href]").filter_map { |link| internal(link["href"], url) }.uniq.each do |target|
+    target = "#{target}/" if forwards.key?("#{target}/")
+    next unless forwards.key?(target)
+
+    fail!("forward", url, "links to #{target}, which only forwards. Link to #{forwards[target]} instead", target)
+  end
+
+  if main.nil?
+    fail!("main", url, "has no <main> element")
+  else
+    main.css("script, style").remove
+    text = squish(main.text)
+    fail!("thin", url, "has #{text.length} characters of main text, needs #{MIN_TEXT}") if text.length < MIN_TEXT
+
+    phrase = text[PLACEHOLDER_TEXT]
+    phrase ||= main.css("h1, h2, h3, h4, h5, h6, a").map { |node| squish(node.text) }.grep(PLACEHOLDER_LABEL).first
+    fail!("placeholder", url, "contains the placeholder “#{phrase}”") if phrase
+  end
+
+  headings = doc.css("h1").length
+  fail!("h1", url, "has #{headings} <h1> headings, needs exactly one") unless headings == 1
+
+  title = squish(doc.at_css("head title")&.text)
+  description = squish(doc.at_css('head meta[name="description"]')&.[]("content"))
+
+  words = squish(doc.at_css("body")&.text)
+  fail!("powered", url, "contains “#{words[BANNED_META]}”") if words.match?(BANNED_META)
+
+  icons = doc.css('head link[rel~="icon"]').filter_map { |link| internal(link["href"].to_s, url) }
+  fail!("icon", url, "names no tab icon") if icons.empty?
+  icons.reject { |icon| File.file?(File.join(SITE, icon)) }.each { |icon| fail!("icon", url, "names the tab icon #{icon}, which does not exist") }
+
+  problem = share_problem(doc.at_css('head meta[property="og:image"]')&.[]("content").to_s)
+  fail!("share", url, problem) if problem
+
+  if title.empty?
+    fail!("title", url, "has no title")
+  elsif title.match?(BANNED_META)
+    fail!("title", url, "has a title that contains “Powered by jekyll”")
+  else
+    titles[title] << url
+  end
+
+  if description.empty?
+    fail!("description", url, "has no description")
+  elsif description.match?(BANNED_META)
+    fail!("description", url, "has a description that contains “Powered by jekyll”")
+  elsif !DESCRIPTION.cover?(description.length)
+    fail!("description", url, "has a description of #{description.length} characters, needs #{DESCRIPTION.min} to #{DESCRIPTION.max}")
+  else
+    descriptions[description] << url
+  end
+end
+
+abort "script/check: no pages found in #{SITE}." if pages.zero?
+
+{ "title" => titles, "description" => descriptions }.each do |rule, seen|
+  seen.each_value do |urls|
+    next if urls.one?
+
+    urls.each do |url|
+      others = urls - [url]
+      more = others.length > 1 ? " and #{others.length - 1} more" : ""
+      fail!(rule, url, "shares its #{rule} with #{others.first}#{more}")
+    end
+  end
+end
+
+# --- Files named in the styles ----------------------------------------------
+
+Dir.glob(File.join(SITE, "assets/**/*.css")).each do |file|
+  File.read(file, encoding: "UTF-8").scan(/url\(["']?([^"')]+)/).flatten.uniq.each do |address|
+    next if address.start_with?("data:")
+
+    target = internal(address, url_for(file))
+    fail!("style", url_for(file), "names #{address}, which is not a file on this site", address) unless target && File.file?(File.join(SITE, target))
+  end
+end
+
+# --- Facts about Dinesh -----------------------------------------------------
+
+# Home and About name the role in typed sentences and descriptions, which do not
+# read _data/profile.yml. So when the role changes there, this names the pages
+# that still have the old one.
+profile = YAML.safe_load(File.read(File.join(ROOT, "_data/profile.yml"), encoding: "UTF-8"))
+# A missing field prints as nothing, so no other rule would notice it.
+%w[name role_line employer location contact_sentence channels].each do |field|
+  fail!("profile", "_data/profile.yml", "field `#{field}` is missing", field) if profile[field].nil? || profile[field].empty?
+end
+unless profile["role_line"].to_s.match?(/\S at .+ · \S/)
+  fail!("role", "_data/profile.yml", "field `role_line` must read “Job title at Employer · City”, because the job title for search engines is taken from it")
+end
+role = profile["role_line"].to_s.split(" · ").first.to_s
+employer = profile.dig("employer", "name").to_s
+%w[/ /about/].each do |url|
+  page = built[url]
+  next if page.nil? # The address list below reports a missing page.
+
+  text = squish(page.at_css("main")&.text)
+  fail!("role", url, "does not say “#{role}” in its text, as _data/profile.yml does", "text") unless text.include?(role)
+  description = page.at_css('head meta[name="description"]')&.[]("content").to_s
+  fail!("role", url, "has a description that does not name #{employer}, as _data/profile.yml does", "description") unless description.include?(employer)
+end
+
+# --- Addresses --------------------------------------------------------------
+
+listed = File.readlines(ADDRESSES_FILE, chomp: true, encoding: "UTF-8").map(&:strip).reject { |line| line.empty? || line.start_with?("#") }
+listed.each do |line|
+  address, rule, target = line.split(/\s+/)
+
+  if rule == "opens" && target.nil?
+    if !built.key?(address)
+      fail!("address", address, "must open, but there is no page")
+    elsif forwards.key?(address)
+      fail!("address", address, "must open, but forwards to #{forwards[address]}")
+    end
+  elsif rule == "forwards" && target
+    if !forwards.key?(address)
+      fail!("address", address, "must forward to #{target}, but #{built.key?(address) ? 'opens a page of its own' : 'there is no page'}")
+    elsif forwards[address] != target
+      fail!("address", address, "must forward to #{target}, but forwards to #{forwards[address]}")
+    elsif !built.key?(target) || forwards.key?(target)
+      fail!("address", address, "forwards to #{target}, which is not a page that opens")
+    end
+  else
+    fail!("address", address, "has a line in test/addresses.txt that cannot be read: “#{line}”")
+  end
+end
+
+sitemap = File.join(SITE, "sitemap.xml")
+if File.exist?(sitemap)
+  Nokogiri::XML(File.read(sitemap, encoding: "UTF-8")).remove_namespaces!.xpath("//url/loc").each do |loc|
+    address = internal(loc.text, "/")
+    fail!("sitemap", address, "is a forwarding page, so it does not belong in the sitemap") if forwards.key?(address)
+  end
+end
+
+# --- Post files -------------------------------------------------------------
+
+topics_file = File.join(ROOT, "_data/topics.yml")
+topics = File.exist?(topics_file) ? YAML.safe_load(File.read(topics_file, encoding: "UTF-8")).map { |topic| topic["slug"] } : nil
+
+# The page a post was built into, or nil.
+def built_post(front, name)
+  address = front["permalink"] || "/blog/#{name[/\A\d{4}-\d{2}-\d{2}-(.*)\.\w+\z/, 1]}/"
+  file = File.join(SITE, address.end_with?("/") ? "#{address}index.html" : address)
+  File.exist?(file) ? html(file) : nil
+end
+
+Dir.glob(File.join(ROOT, "_posts/**/*")).select { |path| File.file?(path) }.sort.each do |file|
+  name = File.basename(file)
+  next if name.start_with?(".")
+
+  path = file.delete_prefix("#{ROOT}/")
+  fail!("post", path, "file name must be YYYY-MM-DD-words-with-hyphens.md, in lower case", "name") unless name.match?(POST_FILE)
+
+  begin
+    front = YAML.safe_load(File.read(file, encoding: "UTF-8")[/\A---\s*\n(.*?)\n---\s*$/m, 1].to_s, permitted_classes: [Date, Time]) || {}
+  rescue Psych::Exception => e
+    fail!("post", path, "front matter cannot be read: #{e.message}", "front-matter")
+    next
+  end
+
+  %w[title date topic description].each do |field|
+    fail!("post", path, "field `#{field}` is missing", field) if squish(front[field]).empty?
+  end
+
+  if front["date"].respond_to?(:strftime) && front["date"].strftime("%Y-%m-%d") != name[0, 10]
+    fail!("post", path, "field `date` is #{front['date'].strftime('%Y-%m-%d')}, but the file name says #{name[0, 10]}", "date")
+  end
+
+  topic = front["topic"]
+  if topic && topics && !topics.include?(topic)
+    fail!("post", path, "field `topic` is “#{topic}”, which is not in _data/topics.yml (#{topics.join(', ')})", "topic")
+  end
+
+  length = squish(front["description"]).length
+  if length.positive? && !DESCRIPTION.cover?(length)
+    fail!("post", path, "field `description` has #{length} characters, needs #{DESCRIPTION.min} to #{DESCRIPTION.max}", "description")
+  end
+
+  # A post dated in the future has no page yet.
+  page = built_post(front, name)
+  next unless page
+
+  type = page.at_css('meta[property="og:type"]')&.[]("content")
+  fail!("post", path, "its page has og:type “#{type}”, needs “article”", "og:type") unless type == "article"
+  fail!("post", path, "its page has no published date", "published") if page.at_css('meta[property="article:published_time"]').nil?
+end
+
+# --- Report -----------------------------------------------------------------
+
+known = File.readlines(KNOWN_FILE, chomp: true, encoding: "UTF-8").map(&:strip).reject { |line| line.empty? || line.start_with?("#") }
+@failures.uniq! { |failure| failure[:key] }
+found = @failures.map { |failure| failure[:key] }
+fresh = @failures.reject { |failure| known.include?(failure[:key]) }
+fixed = known - found
+
+fresh.each { |failure| puts "FAIL  #{failure[:key]}\n      #{failure[:note]}" }
+fixed.each { |key| puts "FIXED #{key}\n      no longer fails, so delete this line from script/known-failures.txt" }
+puts unless fresh.empty? && fixed.empty?
+puts "#{pages} pages checked: #{fresh.length} new failures, #{(known & found).length} known, #{fixed.length} known but fixed."
+
+exit(fresh.empty? && fixed.empty? ? 0 : 1)

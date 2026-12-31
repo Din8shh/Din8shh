@@ -1,0 +1,27 @@
+{%- comment -%}
+  Prints a post's date as text, with no markup. A post with
+  `date_precision: month` never shows a day.
+
+    {% raw %}{% include logic/post-date.html post=post format="short" %}{% endraw %}
+
+  format     day known      month only
+  long       12 March 2026  March 2026
+  medium     12 Mar 2026    Mar 2026
+  short      12 Mar         Mar
+  machine    2026-03-12     2026-03       for a datetime attribute
+{%- endcomment -%}
+{%- if include.post.date_precision == "month" -%}
+  {%- case include.format -%}
+    {%- when "machine" -%}{{ include.post.date | date: "%Y-%m" }}
+    {%- when "short" -%}{{ include.post.date | date: "%b" }}
+    {%- when "medium" -%}{{ include.post.date | date: "%b %Y" }}
+    {%- else -%}{{ include.post.date | date: "%B %Y" }}
+  {%- endcase -%}
+{%- else -%}
+  {%- case include.format -%}
+    {%- when "machine" -%}{{ include.post.date | date: "%Y-%m-%d" }}
+    {%- when "short" -%}{{ include.post.date | date: "%-d %b" }}
+    {%- when "medium" -%}{{ include.post.date | date: "%-d %b %Y" }}
+    {%- else -%}{{ include.post.date | date: "%-d %B %Y" }}
+  {%- endcase -%}
+{%- endif -%}

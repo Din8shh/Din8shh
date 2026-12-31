@@ -18,24 +18,61 @@
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
 
-title: dinesh yadav
-description: >- 
-  Powered by jekyll & © dinesh yadav
+title: Dinesh Yadav
+description: >-
+  Articles on agritech, agri inputs and AI by Dinesh Yadav, who has worked in
+  agriculture since 2019.
+lang: en-IN
+author:
+  name: Dinesh Yadav
+  url: https://din8sh.com/about/
+  twitter: din8sh
+twitter:
+  username: din8sh
+  card: summary_large_image
+# Google Analytics 4. Delete this line to switch it off on every page.
+google_analytics: G-N48S70CJWC
 baseurl: "" # the subpath of your site, e.g. /blog
+# Used for canonical links, the feed and the sitemap. GitHub Pages' built-in
+# builder filled this in by itself. The build in .github/workflows does not.
+url: https://din8sh.com
+# Decides when a dated post counts as today's.
+timezone: Asia/Kolkata
 
 # Build settings
 theme: minima
 plugins:
   - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-redirect-from
+  - jekyll-sitemap # also writes robots.txt
 
-# Order of the links in the site header.
-header_pages:
-  - about.markdown
-  - blog.markdown
-  - what_im_doing_now.markdown
+# No page uses the plugin's redirects.json, so it is not published.
+redirect_from:
+  json: false
 
 sass:
   style: compressed
+
+defaults:
+  # The picture shown when any page is shared. A post can name its own with
+  # `image:`, as a 1200 by 630 PNG under 300 KB.
+  - scope:
+      path: ""
+    values:
+      image:
+        path: /images/og-default.png
+        width: 1200
+        height: 630
+        alt: Dinesh Yadav. Works in agriculture. Writes about agritech and AI.
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+      # A new post takes its address from its file name. The 13 older articles
+      # name their own addresses, which must never change.
+      permalink: /blog/:title/
 
 # Exclude from processing.
 # The following items will not be processed, by default.
@@ -46,8 +83,12 @@ sass:
 # their entries' file path in the `include:` list.
 #
 exclude:
+  - _preview/
   - .claude/
   - .jekyll-cache/
   - Gemfile
   - Gemfile.lock
+  - README.md
+  - script/
+  - test/
   - vendor/

@@ -1,0 +1,13 @@
+{%- comment -%}
+  "What I do" rows, shared by About and Home so the two never differ.
+  Pass areas=site.data.profile.areas, and limit=3 to show only the first three.
+{%- endcomment -%}
+{%- assign area_limit = include.limit | default: include.areas.size -%}
+<div class="rows">
+  {%- for area in include.areas limit: area_limit %}
+  <div>
+    <h3 class="row-label">{{ area.label | escape }}</h3>
+    <p>{{ area.text | escape }}</p>
+  </div>
+  {%- endfor %}
+</div>

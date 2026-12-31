@@ -1,0 +1,16 @@
+{%- comment -%}
+  Links to every topic with its number of articles. On a list page, pass
+  current: a topic's slug, or "all" for the Writing page. Pass hide_all=true
+  where a link to every article already sits beside the row.
+{%- endcomment -%}
+<nav class="topic-row" aria-label="Topics">
+  <ul class="link-row">
+    {%- unless include.hide_all %}
+    <li><a href="{{ "/blog/" | relative_url }}"{% if include.current == "all" %} aria-current="page"{% endif %}><span>All {{ site.posts.size }}</span></a></li>
+    {%- endunless %}
+    {%- for item in site.data.topics %}
+    {%- assign item_posts = site.posts | where: "topic", item.slug %}
+    <li><a href="{{ item.url | relative_url }}"{% if include.current == item.slug %} aria-current="page"{% endif %}><span>{{ item.name | escape }} {{ item_posts.size }}</span></a></li>
+    {%- endfor %}
+  </ul>
+</nav>

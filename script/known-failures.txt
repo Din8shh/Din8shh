@@ -1,0 +1,4 @@
+# Failures that script/check already knows about, one per line:
+#   rule  page  target
+# Delete a line when its page is fixed. The check insists on it, so this list
+# only gets shorter. It must be empty before launch.
