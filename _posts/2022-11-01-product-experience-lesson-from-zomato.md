@@ -16,6 +16,6 @@ Plantix sends an update prompt immediately as I open the app to see information 
 
 Bharat Agri also does the same thing as Plantix when I open the app to view my crop’s calendar.
 
-BigHaat shows the floating text on top of the home screen that asks to update the app immediately when I launch the place an Agri Input Order.
+BigHaat shows the floating text on top of the home screen that asks to update the app immediately when I launch the app to place an agri input order.
 
 Focusing on jobs to be done and then triggering the notification of app-update should be the default pattern apps cited here could follow. This might not look like a big thing but when there is a possibility to improve farmer experience by doing simple things I must say, we should do it.
