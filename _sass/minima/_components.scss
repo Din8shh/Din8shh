@@ -118,22 +118,27 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    justify-content: center;
+    min-width: 44px;
     white-space: nowrap;
   }
 
-  // The header's current-page pill, drawn behind the label so that it changes
-  // neither the spacing nor the 44px target.
+  // The first label starts at the text margin, however short it is.
+  li:first-child a,
+  > a:first-child {
+    justify-content: flex-start;
+  }
+
+  // The header's current-page pill. It hugs the label, not the wider target,
+  // and its negative margin keeps the spacing of the row.
   a[aria-current="page"] {
-    position: relative;
-    isolation: isolate;
     color: var(--text);
     text-decoration: none;
 
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 4px -8px;
-      z-index: -1;
+    span {
+      margin: 0 -8px;
+      padding: 0 8px;
+      line-height: 36px;
       background-color: var(--bg-soft);
       border-radius: 6px;
     }
@@ -220,6 +225,16 @@ h2.section-label { // Outranks the heading colour set by .post-content h2.
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
+
+  // A 44px target around a 17px label. Vertical padding on an inline link
+  // moves nothing, and the negative margin cancels the horizontal padding.
+  margin: 0 -15px;
+  padding: 14px 15px;
+
+  // Draws the focus ring around the label, not around the target.
+  &:focus-visible {
+    outline-offset: -11px;
+  }
 }
 
 

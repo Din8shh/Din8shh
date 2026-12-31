@@ -6,11 +6,11 @@
 <nav class="topic-row" aria-label="Topics">
   <ul class="link-row">
     {%- unless include.hide_all %}
-    <li><a href="{{ "/blog/" | relative_url }}"{% if include.current == "all" %} aria-current="page"{% endif %}>All {{ site.posts.size }}</a></li>
+    <li><a href="{{ "/blog/" | relative_url }}"{% if include.current == "all" %} aria-current="page"{% endif %}><span>All {{ site.posts.size }}</span></a></li>
     {%- endunless %}
     {%- for item in site.data.topics %}
     {%- assign item_posts = site.posts | where: "topic", item.slug %}
-    <li><a href="{{ item.url | relative_url }}"{% if include.current == item.slug %} aria-current="page"{% endif %}>{{ item.name | escape }} {{ item_posts.size }}</a></li>
+    <li><a href="{{ item.url | relative_url }}"{% if include.current == item.slug %} aria-current="page"{% endif %}><span>{{ item.name | escape }} {{ item_posts.size }}</span></a></li>
     {%- endfor %}
   </ul>
 </nav>

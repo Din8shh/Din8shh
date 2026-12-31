@@ -68,6 +68,12 @@
   @include media-query($on-palm) {
     flex-direction: column;
     gap: 12px;
+
+    // Four 44px targets don't fit on one line of a phone. The channels wrap
+    // together, so RSS is never left on a line of its own.
+    .link-row li:first-child {
+      flex-basis: 100%;
+    }
   }
 
   p {
