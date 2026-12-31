@@ -1,6 +1,6 @@
 ---
 layout: profile
-title: about
+title: About
 permalink: /about/
 redirect_from:
   - /what_im_doin_now/

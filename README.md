@@ -26,6 +26,8 @@ script/check
 - a page with almost no text, or with placeholder text
 - a page without exactly one main heading
 - a title or description that is missing or shared, or a description outside 50 to 155 characters
+- a page without a tab icon, or without a share image of 1200 by 630 that is under 300 KB
+- a Home or About description that no longer matches the role in `_data/profile.yml`
 - a post with a missing field, an unknown topic or a badly formed file name
 - an address in `test/addresses.txt` that no longer does what its line says
 - a link to an address that only forwards to another one

@@ -25,6 +25,8 @@ LIVE = "https://din8sh.com"
 
 MIN_TEXT = 150
 DESCRIPTION = (50..155)
+SHARE_SIZE = [1200, 630].freeze
+SHARE_BYTES = 300 * 1024
 # Phrases that never belong in finished text.
 PLACEHOLDER_TEXT = /will be updated|coming soon|lorem ipsum/i
 # Fine inside a sentence, a placeholder when it is a whole heading or link.
@@ -108,6 +110,23 @@ forwards = built.filter_map do |url, doc|
   [url, internal(meta["content"].to_s[/url=(.*)\z/i, 1].to_s, url)] if meta
 end.to_h
 
+# What is wrong with a page's share image, or nil. Its address must be a full
+# one, because LinkedIn and X read it from outside the site.
+def share_problem(address)
+  return "names no share image" if address.empty?
+  return "names the share image #{address}, which is not on #{LIVE}" unless address.start_with?("#{LIVE}/")
+
+  file = File.join(SITE, internal(address, "/").to_s)
+  return "names the share image #{address}, which does not exist" unless File.file?(file)
+  return "has a share image of #{File.size(file) / 1024} KB, needs #{SHARE_BYTES / 1024} KB or less" if File.size(file) > SHARE_BYTES
+
+  header = File.binread(file, 24)
+  size = header.start_with?("\x89PNG".b) ? header[16, 8].unpack("NN") : nil
+  "has a share image that is not a PNG of #{SHARE_SIZE.join(' by ')}" unless size == SHARE_SIZE
+end
+
+fail!("icon", "/favicon.ico", "does not exist") unless File.file?(File.join(SITE, "favicon.ico"))
+
 titles = Hash.new { |hash, key| hash[key] = [] }
 descriptions = Hash.new { |hash, key| hash[key] = [] }
 pages = 0
@@ -144,6 +163,16 @@ built.each do |url, doc|
   title = squish(doc.at_css("head title")&.text)
   description = squish(doc.at_css('head meta[name="description"]')&.[]("content"))
 
+  words = squish(doc.at_css("body")&.text)
+  fail!("powered", url, "contains “#{words[BANNED_META]}”") if words.match?(BANNED_META)
+
+  icons = doc.css('head link[rel~="icon"]').filter_map { |link| internal(link["href"].to_s, url) }
+  fail!("icon", url, "names no tab icon") if icons.empty?
+  icons.reject { |icon| File.file?(File.join(SITE, icon)) }.each { |icon| fail!("icon", url, "names the tab icon #{icon}, which does not exist") }
+
+  problem = share_problem(doc.at_css('head meta[property="og:image"]')&.[]("content").to_s)
+  fail!("share", url, problem) if problem
+
   if title.empty?
     fail!("title", url, "has no title")
   elsif title.match?(BANNED_META)
@@ -175,6 +204,16 @@ abort "script/check: no pages found in #{SITE}." if pages.zero?
       fail!(rule, url, "shares its #{rule} with #{others.first}#{more}")
     end
   end
+end
+
+# --- Facts about Dinesh -----------------------------------------------------
+
+# Descriptions are typed on each page and cannot read _data/profile.yml. So when
+# the role changes there, this names the descriptions that still have the old one.
+profile = YAML.safe_load(File.read(File.join(ROOT, "_data/profile.yml"), encoding: "UTF-8"))
+{ "/" => profile["employer"]["name"], "/about/" => profile["role_line"].split(" · ").first }.each do |url, fact|
+  description = built[url]&.at_css('head meta[name="description"]')&.[]("content").to_s
+  fail!("role", url, "has a description that does not say “#{fact}”, as _data/profile.yml does") unless description.include?(fact)
 end
 
 # --- Addresses --------------------------------------------------------------

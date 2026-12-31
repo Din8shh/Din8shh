@@ -18,9 +18,18 @@
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
 
-title: dinesh yadav
-description: >- 
-  Powered by jekyll & © dinesh yadav
+title: Dinesh Yadav
+description: >-
+  Articles on agritech, agri inputs and AI by Dinesh Yadav, who has worked in
+  agriculture since 2019.
+lang: en-IN
+author:
+  name: Dinesh Yadav
+  url: https://din8sh.com/about/
+  twitter: din8sh
+twitter:
+  username: din8sh
+  card: summary_large_image
 baseurl: "" # the subpath of your site, e.g. /blog
 # Used for canonical links, the feed and the sitemap. GitHub Pages' built-in
 # builder filled this in by itself. The build in .github/workflows does not.
@@ -44,6 +53,16 @@ sass:
   style: compressed
 
 defaults:
+  # The picture shown when any page is shared. A post can name its own with
+  # `image:`, as a 1200 by 630 PNG under 300 KB.
+  - scope:
+      path: ""
+    values:
+      image:
+        path: /images/og-default.png
+        width: 1200
+        height: 630
+        alt: Dinesh Yadav. Works in agriculture. Writes about agritech and AI.
   - scope:
       path: ""
       type: posts

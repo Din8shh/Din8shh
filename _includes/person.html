@@ -1,0 +1,10 @@
+{%- comment -%}
+  Tells search engines who the site is about, on Home and About. Every fact
+  comes from _data/profile.yml, so it changes together with the visible pages.
+{%- endcomment -%}
+{%- assign profile = site.data.profile -%}
+{%- assign job_title = profile.role_line | split: " at " | first -%}
+{%- assign links = profile.channels | map: "url" -%}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":{{ profile.name | jsonify }},"url":{{ "/" | absolute_url | jsonify }},"jobTitle":{{ job_title | jsonify }},"worksFor":{"@type":"Organization","name":{{ profile.employer.name | jsonify }},"url":{{ profile.employer.url | jsonify }}},"address":{"@type":"PostalAddress","addressLocality":{{ profile.location | jsonify }}},"sameAs":{{ links | jsonify }}}
+</script>

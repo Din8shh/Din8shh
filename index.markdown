@@ -1,5 +1,6 @@
 ---
 layout: home
+title: "Dinesh Yadav: agritech, agri inputs and AI"
 redirect_from: /people_i_follow/
 description: Dinesh Yadav works at UPL and writes about agritech, agri inputs and AI. Start with three chosen articles, or read the latest.
 
