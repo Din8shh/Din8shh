@@ -11,19 +11,6 @@ employer:
 
 location: Bengaluru
 
-# “What I do” on the About page. The home page shows the first three.
-areas:
-  - label: Price and cost
-    text: I work out what farmers pay per acre and what the service costs to deliver.
-  - label: Finding customers
-    text: I work on getting farmers to book, through WhatsApp, field teams and retailers.
-  - label: Repeat business
-    text: I bring past customers back for the next season.
-  - label: New services
-    text: I test new ways to offer machines to farmers.
-
-contact_sentence: If you work in agritech or agri inputs, or want to discuss an article, send me a message.
-
 channels:
   - name: LinkedIn
     url: https://www.linkedin.com/in/din8sh/
