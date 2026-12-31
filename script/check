@@ -14,11 +14,14 @@ require "bundler/setup"
 require "date"
 require "html-proofer"
 require "nokogiri"
+require "uri"
 require "yaml"
 
 ROOT = File.expand_path("..", __dir__)
 SITE = File.expand_path(ARGV[0] || "_site", Dir.pwd)
 KNOWN_FILE = File.join(ROOT, "script/known-failures.txt")
+ADDRESSES_FILE = File.join(ROOT, "test/addresses.txt")
+LIVE = "https://din8sh.com"
 
 MIN_TEXT = 150
 DESCRIPTION = (50..155)
@@ -45,6 +48,22 @@ end
 
 def url_for(file)
   file.delete_prefix(SITE).sub(%r{index\.html\z}, "")
+end
+
+def html(file)
+  Nokogiri::HTML5(File.read(file, encoding: "UTF-8"))
+end
+
+def refresh(doc)
+  doc.css("meta[http-equiv]").find { |meta| meta["http-equiv"].casecmp?("refresh") }
+end
+
+# The address on this site that a link leads to, or nil for any other link.
+def internal(link, from)
+  uri = URI.join(LIVE, URI::DEFAULT_PARSER.escape(from), link.strip)
+  uri.to_s.start_with?("#{LIVE}/") ? URI::DEFAULT_PARSER.unescape(uri.path) : nil
+rescue URI::Error
+  nil # html-proofer reports links that cannot be read.
 end
 
 # --- Links, images and scripts, through html-proofer ------------------------
@@ -81,18 +100,31 @@ end
 
 # --- Every page -------------------------------------------------------------
 
+built = Dir.glob(File.join(SITE, "**/*.html")).sort.to_h { |file| [url_for(file), html(file)] }
+
+# Pages that only forward to a new address, as { old address => new address }.
+forwards = built.filter_map do |url, doc|
+  meta = refresh(doc)
+  [url, internal(meta["content"].to_s[/url=(.*)\z/i, 1].to_s, url)] if meta
+end.to_h
+
 titles = Hash.new { |hash, key| hash[key] = [] }
 descriptions = Hash.new { |hash, key| hash[key] = [] }
 pages = 0
 
-Dir.glob(File.join(SITE, "**/*.html")).sort.each do |file|
-  doc = Nokogiri::HTML5(File.read(file, encoding: "UTF-8"))
-  # Pages that only forward to a new address have nothing to read.
-  next if doc.css("meta[http-equiv]").any? { |meta| meta["http-equiv"].casecmp?("refresh") }
+built.each do |url, doc|
+  # A forwarding page has nothing to read.
+  next if forwards.key?(url)
 
   pages += 1
-  url = url_for(file)
   main = doc.at_css("main")
+
+  doc.css("a[href]").filter_map { |link| internal(link["href"], url) }.uniq.each do |target|
+    target = "#{target}/" if forwards.key?("#{target}/")
+    next unless forwards.key?(target)
+
+    fail!("forward", url, "links to #{target}, which only forwards. Link to #{forwards[target]} instead", target)
+  end
 
   if main.nil?
     fail!("main", url, "has no <main> element")
@@ -145,6 +177,39 @@ abort "script/check: no pages found in #{SITE}." if pages.zero?
   end
 end
 
+# --- Addresses --------------------------------------------------------------
+
+listed = File.readlines(ADDRESSES_FILE, chomp: true, encoding: "UTF-8").map(&:strip).reject { |line| line.empty? || line.start_with?("#") }
+listed.each do |line|
+  address, rule, target = line.split(/\s+/)
+
+  if rule == "opens" && target.nil?
+    if !built.key?(address)
+      fail!("address", address, "must open, but there is no page")
+    elsif forwards.key?(address)
+      fail!("address", address, "must open, but forwards to #{forwards[address]}")
+    end
+  elsif rule == "forwards" && target
+    if !forwards.key?(address)
+      fail!("address", address, "must forward to #{target}, but #{built.key?(address) ? 'opens a page of its own' : 'there is no page'}")
+    elsif forwards[address] != target
+      fail!("address", address, "must forward to #{target}, but forwards to #{forwards[address]}")
+    elsif !built.key?(target) || forwards.key?(target)
+      fail!("address", address, "forwards to #{target}, which is not a page that opens")
+    end
+  else
+    fail!("address", address, "has a line in test/addresses.txt that cannot be read: “#{line}”")
+  end
+end
+
+sitemap = File.join(SITE, "sitemap.xml")
+if File.exist?(sitemap)
+  Nokogiri::XML(File.read(sitemap, encoding: "UTF-8")).remove_namespaces!.xpath("//url/loc").each do |loc|
+    address = internal(loc.text, "/")
+    fail!("sitemap", address, "is a forwarding page, so it does not belong in the sitemap") if forwards.key?(address)
+  end
+end
+
 # --- Post files -------------------------------------------------------------
 
 topics_file = File.join(ROOT, "_data/topics.yml")
@@ -154,7 +219,7 @@ topics = File.exist?(topics_file) ? YAML.safe_load(File.read(topics_file, encodi
 def built_post(front, name)
   address = front["permalink"] || "/blog/#{name[/\A\d{4}-\d{2}-\d{2}-(.*)\.\w+\z/, 1]}/"
   file = File.join(SITE, address.end_with?("/") ? "#{address}index.html" : address)
-  File.exist?(file) ? Nokogiri::HTML5(File.read(file, encoding: "UTF-8")) : nil
+  File.exist?(file) ? html(file) : nil
 end
 
 Dir.glob(File.join(ROOT, "_posts/**/*")).select { |path| File.file?(path) }.sort.each do |file|

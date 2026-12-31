@@ -22,3 +22,5 @@ description /people_i_follow/
 description /uses_this/
 description /what_im_doin_now/
 
+# Links to an address that only forwards. The new home page drops this one.
+forward / /product_management_posts/

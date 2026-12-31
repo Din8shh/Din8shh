@@ -55,6 +55,9 @@ defaults:
       type: posts
     values:
       layout: post
+      # A new post takes its address from its file name. The 13 older articles
+      # name their own addresses, which must never change.
+      permalink: /blog/:title/
 
 # Exclude from processing.
 # The following items will not be processed, by default.

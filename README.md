@@ -27,8 +27,16 @@ script/check
 - a page without exactly one main heading
 - a title or description that is missing or shared, or a description outside 50 to 155 characters
 - a post with a missing field, an unknown topic or a badly formed file name
+- an address in `test/addresses.txt` that no longer does what its line says
+- a link to an address that only forwards to another one
 
 Failures that existed before the check did are listed in `script/known-failures.txt`. When you fix one, delete its line.
+
+## Addresses
+
+A new post is published at `/blog/<words-from-its-file-name>/`. Don't rename the file once the post is live.
+
+The 13 older articles and the topic pages keep the addresses they have. `test/addresses.txt` lists every address that was live before the relaunch and what it must do: open, or forward to another page. To retire a page, add its address to `redirect_from` on the page that replaces it, and change its line in that file.
 
 ## How a change reaches the site
 

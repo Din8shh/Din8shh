@@ -1,0 +1,33 @@
+# Every address that was live on din8sh.com before the relaunch, and what it
+# must do now. script/check reads this file.
+#
+#   ADDRESS  opens              the page is still there
+#   ADDRESS  forwards  TARGET   it sends the reader to TARGET
+#
+# Never delete a line. People have shared and bookmarked these addresses.
+
+/AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/  opens
+/A_Brief_on_Agriculture_Students_and_Agritech/  opens
+/Assumptions_while_building_new_products_in_agri_space/  opens
+/Do_farmers_need_an_exclusive_Social_Media_Platform/  opens
+/Fake_agri_inputs/  opens
+/How_not_to_sell_Digital_Subcriptions_to_Farmers/  opens
+/How_retailers_manage_cash_flow/  opens
+/India's_live_entertainment_market_revolution/  opens
+/Loyalty_Programs_and_their_relevancy_in_Agritech/  opens
+/My_life_is_a_circle_of_dots/  opens
+/Problems_with_Agri_Input_Market_Place/  opens
+/Product_experience_lesson_from_Zomato/  opens
+/Value_of_Agri-Input_dealers_to_Farmers/  opens
+
+/  opens
+/about/  opens
+/blog/  opens
+/agri_tech/  opens
+/agri_inputs/  opens
+/ai/  opens
+/random_musings/  opens
+/people_i_follow/  opens
+/uses_this/  opens
+/what_im_doin_now/  opens
+/product_management_posts/  forwards  /agri_tech/
