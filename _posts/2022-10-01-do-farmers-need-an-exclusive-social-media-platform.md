@@ -1,10 +1,11 @@
 ---
-layout: page
+title: Do farmers need an exclusive Social Media Platform?
+date: 2022-10-01
+date_precision: month
+topic: agritech
+description: Farmers already use Facebook, YouTube and WhatsApp. They do need a platform of their own, but time spent on it is the wrong measure.
 permalink: /Do_farmers_need_an_exclusive_Social_Media_Platform/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title">Do farmers need an exclusive Social Media Platform?</h2>
-<h6 class="post-meta">October 2022</h6>
 I'm trying to understand Social Media and what motivates users to use particular social media platforms.
 
 I realised apart from very few cases most times a user’s motivation behind using any social platform is similar. It is utility, social capital and network effects of the platform.
@@ -18,7 +19,7 @@ Only, if we find answers to these questions we attempt answering the original qu
 
 Many of the Farmers who are on Facebook may have started using it only after fellow farmers told him about the Farmer Groups on Facebook where they can connect, get solutions to their crops from the other farmers who are growing the same crop but in a different region.
 
-They came to Facebook to get utility(Crop Solutions) through network effects(from fellow farmers). They stick to farmer groups until they explore other functionalities(features)of Facebook. Then they slowly add friends outside farming community, start following pages/People not relevant to agriculture and eventually morph the main reason for which they joined.<
+They came to Facebook to get utility(Crop Solutions) through network effects(from fellow farmers). They stick to farmer groups until they explore other functionalities(features)of Facebook. Then they slowly add friends outside farming community, start following pages/People not relevant to agriculture and eventually morph the main reason for which they joined.
 
 In case of YouTube, reason early farmers who started using it for its utility (in their case it's Video Content related to farming) are now using it more because it has video content.
 

@@ -1,0 +1,59 @@
+---
+layout: default
+---
+{%- comment -%}
+  One layout for the Writing page and the topic pages. A page that sets `topic`
+  to a slug from _data/topics.yml lists that topic. A page without it lists
+  every post.
+{%- endcomment -%}
+{%- assign topic = nil -%}
+{%- assign posts = site.posts -%}
+{%- if page.topic -%}
+  {%- assign topic = site.data.topics | where: "slug", page.topic | first -%}
+  {%- assign posts = site.posts | where: "topic", page.topic -%}
+{%- endif -%}
+{%- assign years = posts | group_by_exp: "post", "post.date | date: '%Y'" -%}
+
+<header class="post-header">
+  {%- if topic %}
+  <a class="back-link" href="{{ "/blog/" | relative_url }}">Writing</a>
+  {%- endif %}
+  <h1 class="post-title">{{ page.title | escape }}</h1>
+  {%- if topic %}
+  <p>{{ page.description | escape }}</p>
+  {%- endif %}
+</header>
+
+<nav aria-label="Topics">
+  <ul class="link-row">
+    <li><a href="{{ "/blog/" | relative_url }}"{% unless topic %} aria-current="page"{% endunless %}>All {{ site.posts.size }}</a></li>
+    {%- for item in site.data.topics %}
+    {%- assign item_posts = site.posts | where: "topic", item.slug %}
+    <li><a href="{{ item.url | relative_url }}"{% if topic.slug == item.slug %} aria-current="page"{% endif %}>{{ item.name | escape }} {{ item_posts.size }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>
+
+{%- if years.size > 1 %}
+<nav aria-label="Years">
+  <ul class="link-row">
+    {%- for year in years %}
+    <li><a href="#y{{ year.name }}">{{ year.name }}</a></li>
+    {%- endfor %}
+  </ul>
+</nav>
+{%- endif %}
+
+{%- for year in years %}
+<section>
+  <h2 class="section-label" id="y{{ year.name }}">{{ year.name }} · {{ year.size }} {% if year.size == 1 %}article{% else %}articles{% endif %}</h2>
+  <ul class="writing-list">
+    {%- for post in year.items %}
+    <li>
+      <a class="writing-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+      <time class="writing-date" datetime="{% include logic/post-date.html post=post format="machine" %}">{% include logic/post-date.html post=post format="short" %}</time>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endfor %}

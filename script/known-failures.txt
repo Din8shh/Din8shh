@@ -16,19 +16,6 @@ thin /product_management_posts/
 thin /random_musings/
 
 # Pages without one main heading
-h1 /AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/
-h1 /A_Brief_on_Agriculture_Students_and_Agritech/
-h1 /Assumptions_while_building_new_products_in_agri_space/
-h1 /Do_farmers_need_an_exclusive_Social_Media_Platform/
-h1 /Fake_agri_inputs/
-h1 /How_not_to_sell_Digital_Subcriptions_to_Farmers/
-h1 /How_retailers_manage_cash_flow/
-h1 /India's_live_entertainment_market_revolution/
-h1 /Loyalty_Programs_and_their_relevancy_in_Agritech/
-h1 /My_life_is_a_circle_of_dots/
-h1 /Problems_with_Agri_Input_Market_Place/
-h1 /Product_experience_lesson_from_Zomato/
-h1 /Value_of_Agri-Input_dealers_to_Farmers/
 h1 /agri_inputs/
 h1 /agri_tech/
 h1 /ai/
@@ -37,19 +24,6 @@ h1 /product_management_posts/
 h1 /random_musings/
 
 # Shared titles
-title /AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/
-title /A_Brief_on_Agriculture_Students_and_Agritech/
-title /Assumptions_while_building_new_products_in_agri_space/
-title /Do_farmers_need_an_exclusive_Social_Media_Platform/
-title /Fake_agri_inputs/
-title /How_not_to_sell_Digital_Subcriptions_to_Farmers/
-title /How_retailers_manage_cash_flow/
-title /India's_live_entertainment_market_revolution/
-title /Loyalty_Programs_and_their_relevancy_in_Agritech/
-title /My_life_is_a_circle_of_dots/
-title /Problems_with_Agri_Input_Market_Place/
-title /Product_experience_lesson_from_Zomato/
-title /Value_of_Agri-Input_dealers_to_Farmers/
 title /agri_inputs/
 title /agri_tech/
 title /ai/
@@ -59,24 +33,10 @@ title /product_management_posts/
 title /random_musings/
 
 # Placeholder descriptions
-description /AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/
-description /A_Brief_on_Agriculture_Students_and_Agritech/
-description /Assumptions_while_building_new_products_in_agri_space/
-description /Do_farmers_need_an_exclusive_Social_Media_Platform/
-description /Fake_agri_inputs/
-description /How_not_to_sell_Digital_Subcriptions_to_Farmers/
-description /How_retailers_manage_cash_flow/
-description /India's_live_entertainment_market_revolution/
-description /Loyalty_Programs_and_their_relevancy_in_Agritech/
-description /My_life_is_a_circle_of_dots/
-description /Problems_with_Agri_Input_Market_Place/
-description /Product_experience_lesson_from_Zomato/
-description /Value_of_Agri-Input_dealers_to_Farmers/
 description /about/
 description /agri_inputs/
 description /agri_tech/
 description /ai/
-description /blog/
 description /people_i_follow/
 description /product_management_posts/
 description /random_musings/

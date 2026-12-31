@@ -150,6 +150,13 @@ end
 topics_file = File.join(ROOT, "_data/topics.yml")
 topics = File.exist?(topics_file) ? YAML.safe_load(File.read(topics_file, encoding: "UTF-8")).map { |topic| topic["slug"] } : nil
 
+# The page a post was built into, or nil.
+def built_post(front, name)
+  address = front["permalink"] || "/blog/#{name[/\A\d{4}-\d{2}-\d{2}-(.*)\.\w+\z/, 1]}/"
+  file = File.join(SITE, address.end_with?("/") ? "#{address}index.html" : address)
+  File.exist?(file) ? Nokogiri::HTML5(File.read(file, encoding: "UTF-8")) : nil
+end
+
 Dir.glob(File.join(ROOT, "_posts/**/*")).select { |path| File.file?(path) }.sort.each do |file|
   name = File.basename(file)
   next if name.start_with?(".")
@@ -177,6 +184,14 @@ Dir.glob(File.join(ROOT, "_posts/**/*")).select { |path| File.file?(path) }.sort
   if length.positive? && !DESCRIPTION.cover?(length)
     fail!("post", path, "field `description` has #{length} characters, needs #{DESCRIPTION.min} to #{DESCRIPTION.max}", "description")
   end
+
+  # A post dated in the future has no page yet.
+  page = built_post(front, name)
+  next unless page
+
+  type = page.at_css('meta[property="og:type"]')&.[]("content")
+  fail!("post", path, "its page has og:type “#{type}”, needs “article”", "og:type") unless type == "article"
+  fail!("post", path, "its page has no published date", "published") if page.at_css('meta[property="article:published_time"]').nil?
 end
 
 # --- Report -----------------------------------------------------------------

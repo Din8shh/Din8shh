@@ -1,10 +1,11 @@
 ---
-layout: page
+title: A Brief on Agriculture Students and Agritech
+date: 2023-03-01
+date_precision: month
+topic: agritech
+description: Agriculture graduates often say there are few opportunities. I thought so too, until I found agritech. Here is why so few of them look there.
 permalink: /A_Brief_on_Agriculture_Students_and_Agritech/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title"> A Brief on Agriculture Students and Agritech. </h2>
-<h6 class="post-meta">March 2023</h6>
 Whenever agriculture students/graduates tell me there are very few opportunities and that they made a mistake by choosing this degree, I really want to dismiss their claim. But then, I remember that I used to think the same way until I found my forte, Agri-tech.
 
 During our college days, we were made to believe that our options after graduation are marketing jobs in agri input companies, PG studies, AO, UPSC, and other government exams. Since I was not interested in any of these, I explored and found Agri-tech. I assume not everyone is aware and patient enough to do it.

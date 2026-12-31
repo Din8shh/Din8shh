@@ -1,10 +1,12 @@
 ---
-layout: page
+title: A core assumption while building new products in agri space
+date: 2024-09-02
+date_precision: month
+topic: agritech
+description: Test whether farmers will pay from day one. Once they get a product for free, their willingness to pay for it becomes zero.
+featured: true
 permalink: /Assumptions_while_building_new_products_in_agri_space/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title"> A core assumption that needs to be considered while building new products in agri space</h2>
-<h6 class="post-meta">September 2024</h6>
 We should test farmers' willingness to pay for product offerings from day 1. Or else, it gets difficult to monetize afterwards.
 
 Their willingness to pay for digital products and services is extremely low. It is because most of what they avail for farming is physical in form and in-person.

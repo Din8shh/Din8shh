@@ -1,10 +1,11 @@
 ---
-layout: page
+title: Loyalty Programs and their relevancy in Agritech
+date: 2023-01-01
+date_precision: month
+topic: agritech
+description: How Book My Show, UPI apps, Amazon Prime, Flipkart Plus and CRED keep customers loyal, and which of their ideas could work in agritech.
 permalink: /Loyalty_Programs_and_their_relevancy_in_Agritech/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title">Loyalty Programs and their relevancy in Agritech.</h2>
-<h6 class="post-meta">January 2023</h6>
 Every company benefits from having a loyal customer base, but even companies with world-class products and services also struggle to keep their customers loyal. Loyalty Programs help address this situation. In this piece, I want to give a brief overview of different types of loyalty programs and their relevancy in Agritech.
 
 Book My Show’s superstar. I don't know how many of you are moviegoers, but I'm a sucker for cinema. For a very long time, the only customer benefit BMS offered other than the convenience of booking tickets is discount vouchers. But that isn't enough to keep customers loyal, especially after Covid. So they came up with this interesting Loyalty Program where moviegoers can become Book My Show’s Superstar if they complete 10 transactions in 365 days. Superstar members get exclusive discounts on specific bookings, priority customer support, and Superstar status comes with a validity of 365 days.
@@ -25,6 +26,6 @@ Once the user acquires 20 Super Coins in a year, they become a Flipkart Plus mem
 
 This model can be replicated by established Agri-input marketplaces by making small changes to it. Like festivals, sales can be replaced with harvesting seasons.
 
-CRED, the Kunal Shah's brainchild, is all about exclusivity, loyalty, and gamification of the offering. It incentivizes users in different forms with CRED coins at the core.
+CRED, Kunal Shah's brainchild, is all about exclusivity, loyalty, and gamification of the offering. It incentivizes users in different forms with CRED coins at the core.
 
 Since its users are the country's top 3% and are educated, it is running a hybrid Loyalty program that includes multiple elements in the loyalty program, which is why it's not relevant for Agritech users.

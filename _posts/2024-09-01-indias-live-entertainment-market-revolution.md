@@ -1,10 +1,11 @@
 ---
-layout: page
+title: India’s live entertainment market revolution
+date: 2024-09-01
+date_precision: month
+topic: notes
+description: Coldplay tickets sold out in record time. My take on India’s live entertainment boom, and why I expect Zomato to overtake Book My Show.
 permalink: /India's_live_entertainment_market_revolution/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title"> India's live entertainment market revolution</h2>
-<h6 class="post-meta">September 2024</h6>
 Today, Coldplay concert tickets sold out in record time, with over 1,000,000 people waiting in Book My Show's digital queue for the lottery. For context, that’s ₹700 crore worth of tickets!
 
 Similarly, we saw the same demand when Dua Lipa’s concert sold out within minutes, and Diljit’s concert tickets were gone in just 30 SECONDS on Zomato.
@@ -28,4 +29,3 @@ However, platforms must keep a close eye on the resale of tickets, which are oft
 Signing off till next one,
 
 Dinesh, decided to work from home on a busy Monday.
-

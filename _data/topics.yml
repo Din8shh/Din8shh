@@ -1,0 +1,19 @@
+# The topics an article can have. A post names one of these slugs as its topic.
+# To add a topic, add an entry here and a page file in the root folder, beside
+# the four that exist. The page file holds the topic's one-line description.
+
+- slug: agritech
+  name: Agritech
+  url: /agri_tech/
+
+- slug: agri-inputs
+  name: Agri inputs
+  url: /agri_inputs/
+
+- slug: ai
+  name: AI
+  url: /ai/
+
+- slug: notes
+  name: Notes
+  url: /random_musings/

@@ -1,10 +1,11 @@
 ---
-layout: page
+title: The True Value Agri-Input dealers Provide to Farmers
+date: 2024-09-03
+date_precision: month
+topic: agri-inputs
+description: Farmers can buy inputs and get advice in many places. They stay with their retailer for the convenience and comfort, starting with credit.
 permalink: /Value_of_Agri-Input_dealers_to_Farmers/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title">The True Value Agri-Input dealers Provide to Farmers</h2>
-<h6 class="post-meta">September 2024</h6>
 Agri retailers are crucial players in the entire agri input value chain.
 
 They are the primary touchpoint for farmers' agri inputs and advisory needs. These two are seen as part of the value that retailers provide to farmers. There is an unseen part as well, which is the real reason.
@@ -13,14 +14,16 @@ See, farmers can buy inputs and seek advisory from many other places/people. Yet
 
 Convenience:
 
-Collateral-free credit against the purchase of products.
-Flexibility to repay the credit.
-Advisory by visiting fields.
-Immediate access to products.
+- Collateral-free credit against the purchase of products.
+- Flexibility to repay the credit.
+- Advisory by visiting fields.
+- Immediate access to products.
+
 Comfort:
 
-In case of a bad season or crop damage, the retailer extends the credit repayment timeline.
-The retailer is someone to rely on for farmers' farm-related questions.
+- In case of a bad season or crop damage, the retailer extends the credit repayment timeline.
+- The retailer is someone to rely on for farmers' farm-related questions.
+
 Now one might wonder, why would retailers do all these?
 
 It helps them win the trust and loyalty of farmers. It shows that their skin is in the game.

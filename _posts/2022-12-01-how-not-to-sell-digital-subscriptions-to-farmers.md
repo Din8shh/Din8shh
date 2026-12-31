@@ -1,10 +1,11 @@
 ---
-layout: page
+title: How not to sell Digital Subscriptions to Farmers
+date: 2022-12-01
+date_precision: month
+topic: agritech
+description: One benefit at a high price is hard to sell twice, and a membership that is too cheap doesn’t stick. Why pricing is everything with farmers.
 permalink: /How_not_to_sell_Digital_Subcriptions_to_Farmers/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title">How not to sell Digital Subcriptions to Farmers.</h2>
-<h6 class="post-meta">December 2022</h6>
 For the past 2 years, my experiments were around a digital solution for which farmers would pay, repetitively. Whether I figured it out or not is a discussion for some other time.
 
 In this post, I want to talk about why making farmers subscribe to a service is important and why pricing is everything. I'm taking the examples of 2 VC-backed startups that have loyalty instruments in place, Bharat Agri and DeHaat.
@@ -20,4 +21,3 @@ DeHaat priced its membership on the lower side because it's just lead generation
 We witness two different pricing models. But both have not priced it optimally. One is selling a single sophisticated benefit at a high price and the other is selling a cheap membership that has multiple benefits. In essence, being ineffective together. How could they change it up? Loyalty functionality?
 
 I will write more about this.
-

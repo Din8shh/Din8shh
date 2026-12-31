@@ -1,10 +1,11 @@
 ---
-layout: page
+title: Fake Agri Input Products
+date: 2024-11-17
+topic: agri-inputs
+description: Some retailers knowingly sell fake fertilizers, and farmers pay for it in failed crops. The first step is to change what retailers are rewarded for.
+featured: true
 permalink: /Fake_agri_inputs/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title">Fake Agri Input Products</h2>
-<h6 class="post-meta">November 2024</h6>
 Recently, I had a conversation that left me deeply unsettled. A friend shared a shocking story about someone in their acquaintance who has been producing and distributing fake fertilizers for over a decade without any consequences. What’s even more troubling? The retailers purchasing these fake fertilizers are fully aware of the deception but choose to turn a blind eye.
 
 This revelation exposed a dark side of the agri-input industry—one that has quietly existed for years, harming countless farmers and their livelihoods. It also underscored the critical yet precarious role that agri-input retailers play in this ecosystem.

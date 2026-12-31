@@ -1,10 +1,11 @@
 ---
-layout: page
+title: Why am I Skeptical about Direct-to-Farmer (D2F) Agri Input Market Place?
+date: 2023-02-01
+date_precision: month
+topic: agri-inputs
+description: A few direct-to-farmer input marketplaces are growing well. I still doubt the model on price, delivery time, logistics, payments and credit.
 permalink: /Problems_with_Agri_Input_Market_Place/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title">Why am I Skeptical about Direct-to-Farmer(D2F) Agri Input Market Place?</h2>
-<h6 class="post-meta">February 2023</h6>
 I know a few VC-backed D2F Input Market Places are growing pretty well, but I'm skeptical of this model.
 
 Price Factor: If one can't match the prices of Agri Input retailers, it will be difficult for them to convince farmers to buy from them, simple. But if we factor in the logistics and handling costs, we will also understand how difficult it will be for them to match the local retailer's price. Farmers value every single rupee.

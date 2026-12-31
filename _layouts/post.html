@@ -1,0 +1,60 @@
+---
+layout: default
+---
+{%- assign topic = site.data.topics | where: "slug", page.topic | first -%}
+{%- assign minutes = content | strip_html | number_of_words | divided_by: 200.0 | ceil -%}
+{%- include logic/keep-reading.html -%}
+<article class="post">
+
+  <header class="post-header">
+    <a class="back-link" href="{{ "/blog/" | relative_url }}">Writing</a>
+    {%- if topic %}
+    <p><a class="topic-label" href="{{ topic.url | relative_url }}">{{ topic.name | escape }}</a></p>
+    {%- endif %}
+    <h1 class="post-title">{{ page.title | escape }}</h1>
+    <p class="post-meta"><time datetime="{% include logic/post-date.html post=page format="machine" %}">{% include logic/post-date.html post=page format="long" %}</time> · {{ minutes }} min read</p>
+    {%- if page.updated %}
+    <p class="page-updated">Last updated <time datetime="{{ page.updated | date: "%Y-%m-%d" }}">{{ page.updated | date: "%-d %B %Y" }}</time></p>
+    {%- endif %}
+  </header>
+
+  <div class="post-content">
+    {{ content }}
+  </div>
+
+</article>
+
+<hr>
+
+<aside class="card" aria-label="About the author">
+  <img src="{{ "/images/dinesh.jpg" | relative_url }}" alt="" width="48" height="48" loading="lazy">
+  <p>{{ site.data.article.author_note | escape }}</p>
+  <ul class="link-row">
+    <li><a href="{{ "/about/" | relative_url }}">More about my work</a></li>
+    {%- for channel in site.data.profile.channels %}
+    <li><a href="{{ channel.url }}" rel="me">{{ channel.name | escape }}</a></li>
+    {%- endfor %}
+    <li><a href="{{ "/feed.xml" | relative_url }}">RSS</a></li>
+  </ul>
+</aside>
+
+{%- if keep_reading.size > 0 %}
+<section>
+  <h2 class="section-label">Keep reading</h2>
+  <ul class="writing-list">
+    {%- for item in keep_reading %}
+    <li>
+      <a class="writing-link" href="{{ item.url | relative_url }}">{{ item.title | escape }}</a>
+      <time class="writing-date" datetime="{% include logic/post-date.html post=item format="machine" %}">{% include logic/post-date.html post=item format="medium" %}</time>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endif %}
+
+<p>
+  {%- if topic %}
+  <a href="{{ topic.url | relative_url }}">More on {{ topic.name | escape }}</a> ·
+  {%- endif %}
+  <a href="{{ "/blog/" | relative_url }}">All writing</a>
+</p>

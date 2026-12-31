@@ -1,10 +1,11 @@
 ---
-layout: page
+title: How retailers manage cash flow
+date: 2024-09-04
+date_precision: month
+topic: agri-inputs
+description: Agri input retailers manage cash flow well because manufacturers give them interest-free credit. That lesson is hard to carry to other agribusinesses.
 permalink: /How_retailers_manage_cash_flow/
 ---
-[Go Back](/blog/){: .back-link}
-<h2 class="post-title">Are there ways retailers manage cashflows that other agri businesses can learn from?</h2>
-<h6 class="post-meta">September 2024</h6>
 It's unfair to compare how retailers manage their cash flow to other agribusinesses.
 
 Retailers are able to manage their cash flows effectively because they get interest-free credit on agri input purchases from manufacturers.
