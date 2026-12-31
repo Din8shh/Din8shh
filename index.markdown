@@ -2,7 +2,7 @@
 layout: home
 title: "Dinesh Yadav: agritech, agri inputs and AI"
 redirect_from: /people_i_follow/
-description: Dinesh Yadav works in agriculture at UPL and writes about agritech, agri inputs and AI. Read the latest articles.
+description: Dinesh Yadav works at UPL on services for farmers, writes about agritech, agri inputs and AI, and uses AI every day. Read the latest articles.
 ---
 
 ![Illustrated portrait of Dinesh Yadav, with one side of the face fading into a pale background.]({{ "/images/dinesh.jpg" | relative_url }}){: .portrait width="400" height="400"}
@@ -11,7 +11,7 @@ description: Dinesh Yadav works in agriculture at UPL and writes about agritech,
 
 I work in agriculture, I write about it, and I’m exploring what technology and AI can do for farmers.
 
-- **Work.** I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}). I help grow a service that brings machines to farmers’ fields. [More about my work]({{ "/about/" | relative_url }}).
+- **Work.** I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}). I work on farm mechanisation services for farmers. [More about my work]({{ "/about/" | relative_url }}).
 - **Writing.** I write unfiltered about [agritech]({{ "/agri_tech/" | relative_url }}), [agri inputs]({{ "/agri_inputs/" | relative_url }}) and [AI]({{ "/ai/" | relative_url }}).
 - **Exploring.** I’m digging into agritech and AI. I use AI every day and build small tools to learn what actually works.
 

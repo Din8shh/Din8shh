@@ -120,6 +120,22 @@
 
 
 
+// One entry per role, stacked in the text column.
+.entries > * + * {
+  margin-top: 24px;
+}
+
+.entries .row-date {
+  margin: 4px 0;
+
+  // The dates move to the next line together, never half of them.
+  span {
+    white-space: nowrap;
+  }
+}
+
+
+
 /**
  * Selected work
  */
