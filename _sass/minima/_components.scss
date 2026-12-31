@@ -1,0 +1,209 @@
+/**
+ * Shared parts, used by more than one page. Colours come from tokens only.
+ */
+
+
+
+/**
+ * Skip link: the first focusable element, hidden until it takes focus.
+ */
+.skip-link {
+  position: fixed;
+  left: 8px;
+  top: -64px;
+  z-index: 30;
+  padding: 10px 16px;
+  font: 500 15px/1.4 var(--font-sans);
+  color: var(--text);
+  background: var(--bg);
+  border-radius: 6px;
+  text-decoration: none;
+
+  &:visited {
+    color: var(--text);
+  }
+
+  &:focus {
+    top: 8px;
+  }
+}
+
+
+
+/**
+ * Button
+ */
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  font: 500 15px/1 var(--font-sans);
+  background: var(--accent);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+
+  &,
+  &:visited,
+  &:hover {
+    color: var(--bg);
+  }
+
+  &:hover {
+    background: var(--accent-hover);
+  }
+
+  // Keeps the button's own corners when the shared focus ring appears.
+  &:focus-visible {
+    border-radius: 8px;
+  }
+}
+
+
+
+/**
+ * Soft card
+ */
+.card {
+  padding: 20px 24px;
+  color: var(--text-soft);
+  background: var(--bg-soft);
+  border-radius: 8px;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  @include media-query($on-palm) {
+    padding: 16px 18px;
+  }
+}
+
+
+
+/**
+ * Lede: the opening summary on Home and About
+ */
+.lede {
+  font-size: 1.4rem;
+  line-height: 1.5;
+  color: var(--text);
+
+  @include media-query($on-palm) {
+    font-size: 1.25rem;
+  }
+}
+
+
+
+/**
+ * Label-and-text rows
+ *
+ *   <div class="rows">
+ *     <div><h3 class="row-label">Label</h3><p>Text</p></div>
+ *   </div>
+ */
+.rows > * {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 8px 24px;
+  align-items: baseline;
+  padding: 16px 0;
+  color: var(--text-soft);
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  // Spacing comes from the grid, not from the prose rhythm.
+  > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  @include media-query($on-palm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.row-label,
+.row-date {
+  font-family: var(--font-sans);
+  letter-spacing: normal;
+}
+
+.row-label {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.row-date {
+  font-size: 14px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+
+
+/**
+ * Section label: year headings and "Keep reading"
+ */
+.section-label,
+h2.section-label { // Outranks the heading colour set by .post-content h2.
+  margin: 40px 0 8px;
+  font: 600 15px/1.4 var(--font-sans);
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+
+
+/**
+ * Topic label above an article title
+ */
+.topic-label {
+  font: 600 14px/1.4 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+
+
+/**
+ * Figures
+ *
+ * Line drawings on white take the `diagram` class and invert in dark mode.
+ * Photos never do.
+ */
+figure > figcaption {
+  margin-top: 8px;
+}
+
+.figure-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+
+  figure {
+    margin-bottom: 0;
+  }
+
+  img {
+    width: 100%;
+  }
+
+  @include media-query($on-palm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-theme="dark"] img.diagram {
+  filter: #{"invert(1) hue-rotate(180deg)"};
+}

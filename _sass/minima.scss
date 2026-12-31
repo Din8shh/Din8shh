@@ -41,11 +41,11 @@ $on-laptop:        800px !default;
 
   --text:          #1c1c1a;
   --text-soft:     #45443f;
-  --text-muted:    #75746c;
-  --text-faint:    #9a998f;
+  --text-muted:    #6b6a62;
 
   --border:        #e4e2da;
   --border-strong: #d3d0c5;
+  --border-control: #8a887e; // Outlines of controls: 3:1 or more on --bg.
 
   --accent:        #9a3f1b;
   --accent-hover:  #7d3115;
@@ -73,10 +73,10 @@ $on-laptop:        800px !default;
   --text:          #e9e7df;
   --text-soft:     #cfcdc4;
   --text-muted:    #9c9a90;
-  --text-faint:    #74736a;
 
   --border:        #2c2c27;
   --border-strong: #3d3d36;
+  --border-control: #6f6e65;
 
   --accent:        #e08d5c;
   --accent-hover:  #eda878;
@@ -90,5 +90,6 @@ $on-laptop:        800px !default;
 @import
   "minima/base",
   "minima/layout",
+  "minima/components",
   "minima/syntax-highlighting"
 ;
