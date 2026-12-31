@@ -240,11 +240,15 @@ end
 # read _data/profile.yml. So when the role changes there, this names the pages
 # that still have the old one.
 profile = YAML.safe_load(File.read(File.join(ROOT, "_data/profile.yml"), encoding: "UTF-8"))
-unless profile["role_line"].match?(/\S at .+ · \S/)
+# A missing field prints as nothing, so no other rule would notice it.
+%w[name role_line employer location contact_sentence channels].each do |field|
+  fail!("profile", "_data/profile.yml", "field `#{field}` is missing", field) if profile[field].nil? || profile[field].empty?
+end
+unless profile["role_line"].to_s.match?(/\S at .+ · \S/)
   fail!("role", "_data/profile.yml", "field `role_line` must read “Job title at Employer · City”, because the job title for search engines is taken from it")
 end
-role = profile["role_line"].split(" · ").first
-employer = profile["employer"]["name"]
+role = profile["role_line"].to_s.split(" · ").first.to_s
+employer = profile.dig("employer", "name").to_s
 %w[/ /about/].each do |url|
   page = built[url]
   next if page.nil? # The address list below reports a missing page.
