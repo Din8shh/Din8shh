@@ -140,6 +140,12 @@ built.each do |url, doc|
   next if forwards.key?(url)
 
   pages += 1
+
+  # Before the text check below, which takes the scripts out of <main>.
+  tags = doc.css('script[src*="googletagmanager.com"]').length
+  configs = doc.css("script:not([src])").sum { |script| script.text.scan(/gtag\(\s*['"]config['"]/).length }
+  fail!("analytics", url, "loads analytics #{tags} times and starts it #{configs} times, needs #{analytics} of each in a #{ENV.fetch('JEKYLL_ENV', 'development')} build") unless [tags, configs] == [analytics, analytics]
+
   main = doc.at_css("main")
 
   doc.css("a[href]").filter_map { |link| internal(link["href"], url) }.uniq.each do |target|
@@ -173,10 +179,6 @@ built.each do |url, doc|
   icons = doc.css('head link[rel~="icon"]').filter_map { |link| internal(link["href"].to_s, url) }
   fail!("icon", url, "names no tab icon") if icons.empty?
   icons.reject { |icon| File.file?(File.join(SITE, icon)) }.each { |icon| fail!("icon", url, "names the tab icon #{icon}, which does not exist") }
-
-  tags = doc.css('script[src*="googletagmanager.com"]').length
-  configs = doc.css("script:not([src])").sum { |script| script.text.scan(/gtag\(\s*['"]config['"]/).length }
-  fail!("analytics", url, "loads analytics #{tags} times and starts it #{configs} times, needs #{analytics} of each in a #{ENV.fetch('JEKYLL_ENV', 'development')} build") unless [tags, configs] == [analytics, analytics]
 
   problem = share_problem(doc.at_css('head meta[property="og:image"]')&.[]("content").to_s)
   fail!("share", url, problem) if problem
