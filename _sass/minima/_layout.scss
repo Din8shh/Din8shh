@@ -76,7 +76,7 @@
       background-color: var(--bg-soft);
     }
 
-    &[aria-current="page"] {
+    &[aria-current] {
       color: var(--text);
       background-color: var(--bg-soft);
     }
@@ -167,13 +167,6 @@
   > h1:first-child,
   > .page-heading {
     margin-bottom: $spacing-unit * 0.75;
-  }
-
-  // The intro portrait.
-  p > img[src*="dinesh"] {
-    border-radius: 50%;
-    margin-bottom: $spacing-unit * 0.35;
-    box-shadow: var(--shadow);
   }
 }
 
@@ -302,6 +295,8 @@
 }
 
 .writing-link {
+  min-width: 0;
+  overflow-wrap: break-word;
   font-size: 1.05rem;
   color: var(--text);
   text-decoration: none;
@@ -411,9 +406,6 @@
 .footer-social {
   display: flex;
   gap: 4px;
-  // Pull the outer boxes out by their inset, so "X" and "RSS" line up with the
-  // page margins.
-  margin: 0 -8px 0 -17px;
 
   // Full-size touch targets, even for the one-letter "X".
   a {
@@ -422,5 +414,10 @@
     justify-content: center;
     min-width: 44px;
     min-height: 44px;
+  }
+
+  // Whichever link comes last lines up with the right-hand page margin.
+  a:last-child {
+    justify-content: flex-end;
   }
 }

@@ -20,22 +20,15 @@ layout: default
   {%- endif %}
   <h1 class="post-title">{{ page.title | escape }}</h1>
   {%- if topic %}
-  <p>{{ page.description | escape }}</p>
+  <p class="list-intro">{{ page.description | escape }}</p>
   {%- endif %}
 </header>
 
-<nav aria-label="Topics">
-  <ul class="link-row">
-    <li><a href="{{ "/blog/" | relative_url }}"{% unless topic %} aria-current="page"{% endunless %}>All {{ site.posts.size }}</a></li>
-    {%- for item in site.data.topics %}
-    {%- assign item_posts = site.posts | where: "topic", item.slug %}
-    <li><a href="{{ item.url | relative_url }}"{% if topic.slug == item.slug %} aria-current="page"{% endif %}>{{ item.name | escape }} {{ item_posts.size }}</a></li>
-    {%- endfor %}
-  </ul>
-</nav>
+{% assign current_topic = page.topic | default: "all" %}
+{% include topic-row.html current=current_topic %}
 
 {%- if years.size > 1 %}
-<nav aria-label="Years">
+<nav class="year-row" aria-label="Years">
   <ul class="link-row">
     {%- for year in years %}
     <li><a href="#y{{ year.name }}">{{ year.name }}</a></li>
@@ -47,13 +40,6 @@ layout: default
 {%- for year in years %}
 <section>
   <h2 class="section-label" id="y{{ year.name }}">{{ year.name }} · {{ year.size }} {% if year.size == 1 %}article{% else %}articles{% endif %}</h2>
-  <ul class="writing-list">
-    {%- for post in year.items %}
-    <li>
-      <a class="writing-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
-      <time class="writing-date" datetime="{% include logic/post-date.html post=post format="machine" %}">{% include logic/post-date.html post=post format="short" %}</time>
-    </li>
-    {%- endfor %}
-  </ul>
+  {% include post-rows.html posts=year.items format="short" %}
 </section>
 {%- endfor %}

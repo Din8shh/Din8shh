@@ -98,6 +98,55 @@
 
 
 /**
+ * A row of short links: topics, years, contact channels and the way onward
+ */
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-left: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 450;
+  list-style: none;
+
+  li {
+    margin-bottom: 0;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  // The header's current-page pill, drawn behind the label so that it changes
+  // neither the spacing nor the 44px target.
+  a[aria-current="page"] {
+    position: relative;
+    isolation: isolate;
+    color: var(--text);
+    text-decoration: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 4px -8px;
+      z-index: -1;
+      background-color: var(--bg-soft);
+      border-radius: 6px;
+    }
+  }
+}
+
+.card .link-row {
+  margin-bottom: -8px;
+}
+
+
+
+/**
  * Label-and-text rows
  *
  *   <div class="rows">
@@ -190,6 +239,7 @@ figure > figcaption {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   align-items: start;
+  margin-bottom: $spacing-unit;
 
   figure {
     margin-bottom: 0;
@@ -199,11 +249,22 @@ figure > figcaption {
     width: 100%;
   }
 
+  &:first-child {
+    margin-top: 24px;
+  }
+
   @include media-query($on-palm) {
     grid-template-columns: 1fr;
   }
 }
 
+// Blending drops the drawing's own white or black ground, so its lines sit
+// straight on the page colour.
+img.diagram {
+  mix-blend-mode: multiply;
+}
+
 [data-theme="dark"] img.diagram {
   filter: #{"invert(1) hue-rotate(180deg)"};
+  mix-blend-mode: screen;
 }
