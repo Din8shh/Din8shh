@@ -27,7 +27,7 @@
 /agri_inputs/  opens
 /ai/  opens
 /random_musings/  opens
-/people_i_follow/  opens
-/uses_this/  opens
-/what_im_doin_now/  opens
 /product_management_posts/  forwards  /agri_tech/
+/people_i_follow/  forwards  /
+/uses_this/  forwards  /about/
+/what_im_doin_now/  forwards  /about/

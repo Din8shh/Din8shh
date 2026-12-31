@@ -3,23 +3,5 @@
 # Delete a line when its page is fixed. The check insists on it, so this list
 # only gets shorter. It must be empty before launch.
 
-# Placeholder text
-placeholder /people_i_follow/
-
-# Blank or nearly blank pages
-thin /people_i_follow/
-
-# Pages without one main heading
-h1 /people_i_follow/
-
-# Shared titles
+# Titles
 title /
-title /people_i_follow/
-
-# Placeholder descriptions
-description /people_i_follow/
-description /uses_this/
-description /what_im_doin_now/
-
-# Links to an address that only forwards. The new home page drops this one.
-forward / /product_management_posts/

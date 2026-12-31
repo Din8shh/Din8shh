@@ -40,12 +40,6 @@ plugins:
 redirect_from:
   json: false
 
-# Order of the links in the site header.
-header_pages:
-  - about.markdown
-  - blog.markdown
-  - what_im_doing_now.markdown
-
 sass:
   style: compressed
 

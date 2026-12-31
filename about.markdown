@@ -2,6 +2,9 @@
 layout: profile
 title: about
 permalink: /about/
+redirect_from:
+  - /what_im_doin_now/
+  - /uses_this/
 description: What Dinesh Yadav does as Manager, Growth Strategies at UPL, the jobs that came before, and three articles to start with.
 
 # The words on this page live here. The name, role line, areas of work, contact
