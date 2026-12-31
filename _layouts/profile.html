@@ -62,18 +62,15 @@ layout: default
     <h2>{{ page.writing.heading | escape }}</h2>
     <p>{{ page.writing.intro | escape }}</p>
     <ul class="link-row">
-      {%- for topic in page.writing.topics %}
+      {%- for topic in site.data.topics %}
       <li><a href="{{ topic.url | relative_url }}">{{ topic.name | escape }}</a></li>
       {%- endfor %}
     </ul>
-    <ul class="writing-list">
-      {%- for article in page.writing.articles %}
-      <li>
-        <a class="writing-link" href="{{ article.url | relative_url }}">{{ article.title | escape }}</a>
-        <span class="writing-date">{{ article.date | escape }}</span>
-      </li>
-      {%- endfor %}
-    </ul>
+    {%- comment -%} The same three as Start here on Home: posts marked featured: true. {%- endcomment %}
+    {%- assign chosen = site.posts | where: "featured", true %}
+    {%- if chosen.size > 0 %}
+    {% include post-rows.html posts=chosen limit=3 format="medium" %}
+    {%- endif %}
   </section>
 
   {% include contact-card.html heading=page.contact.heading %}

@@ -3,12 +3,15 @@
 
   <div class="wrapper">
     <div class="footer-inner">
-      <p>Powered by <a href="https://jekyllrb.com/">jekyll</a> &amp; &copy; dinesh yadav</p>
+      <p>&copy; {{ site.time | date: "%Y" }} {{ site.data.profile.name | escape }}</p>
 
       <div class="footer-social">
-        <a href="https://twitter.com/din8sh" rel="me">X</a>
-        <a href="https://linkedin.com/in/din8sh" rel="me">LinkedIn</a>
+        {%- for channel in site.data.profile.channels %}
+        <a href="{{ channel.url }}" rel="me">{{ channel.name | escape }}</a>
+        {%- endfor %}
+        {%- if site.posts.size > 0 %}
         <a href="{{ "/feed.xml" | relative_url }}">RSS</a>
+        {%- endif %}
       </div>
     </div>
   </div>

@@ -1,0 +1,14 @@
+{%- comment -%}
+  The one list pattern for articles: title on the left, date on the right.
+  Pass posts, format ("short" or "medium", see logic/post-date.html) and an
+  optional limit.
+{%- endcomment -%}
+{%- assign row_limit = include.limit | default: include.posts.size -%}
+<ul class="writing-list">
+  {%- for post in include.posts limit: row_limit %}
+  <li>
+    <a class="writing-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+    <time class="writing-date" datetime="{% include logic/post-date.html post=post format="machine" %}">{% include logic/post-date.html post=post format=include.format %}</time>
+  </li>
+  {%- endfor %}
+</ul>

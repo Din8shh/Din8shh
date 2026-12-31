@@ -17,6 +17,14 @@ what_i_do:
   heading: What I do
   link: More about my work
 
+# The articles are the posts marked featured: true.
+start_here:
+  heading: Start here
+
+latest:
+  heading: Latest writing
+  link: All COUNT articles
+
 contact:
   heading: Get in touch
   rss: RSS
@@ -47,5 +55,31 @@ contact:
 {% include area-rows.html areas=site.data.profile.areas limit=3 %}
 <p class="more"><a href="{{ "/about/" | relative_url }}">{{ page.what_i_do.link | escape }}</a></p>
 </section>
+
+{% assign chosen = site.posts | where: "featured", true %}
+{% if chosen.size > 0 %}
+<section class="block">
+<h2>{{ page.start_here.heading | escape }}</h2>
+<ul class="chosen-list">
+{%- for post in chosen limit: 3 %}
+{%- assign topic = site.data.topics | where: "slug", post.topic | first %}
+<li>
+<h3><a class="chosen-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+<p class="chosen-text">{{ post.description | escape }}</p>
+<p class="chosen-meta"><a class="topic-label" href="{{ topic.url | relative_url }}">{{ topic.name | escape }}</a> · <time datetime="{% include logic/post-date.html post=post format="machine" %}">{% include logic/post-date.html post=post format="medium" %}</time></p>
+</li>
+{%- endfor %}
+</ul>
+</section>
+{% endif %}
+
+{% if site.posts.size > 0 %}
+<section class="block">
+<h2>{{ page.latest.heading | escape }}</h2>
+{% include post-rows.html posts=site.posts limit=5 format="medium" %}
+<p class="more"><a href="{{ "/blog/" | relative_url }}">{{ page.latest.link | replace: "COUNT", site.posts.size | escape }}</a></p>
+{% include topic-row.html hide_all=true %}
+</section>
+{% endif %}
 
 {% include contact-card.html heading=page.contact.heading rss=page.contact.rss %}

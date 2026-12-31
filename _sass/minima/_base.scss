@@ -72,6 +72,11 @@ main {
   display: block;
 }
 
+// Takes focus from the skip link only, so it needs no ring of its own.
+main:focus {
+  outline: 0;
+}
+
 // Jump targets stop 16px below the sticky header, which is taller on phones
 // because the navigation takes a second row.
 main,

@@ -76,7 +76,7 @@
       background-color: var(--bg-soft);
     }
 
-    &[aria-current="page"] {
+    &[aria-current] {
       color: var(--text);
       background-color: var(--bg-soft);
     }
@@ -295,6 +295,8 @@
 }
 
 .writing-link {
+  min-width: 0;
+  overflow-wrap: break-word;
   font-size: 1.05rem;
   color: var(--text);
   text-decoration: none;
@@ -414,14 +416,8 @@
     min-height: 44px;
   }
 
-  // Whichever link is outermost lines up with the page margin: the last one on
-  // wide screens, the first one on phones, where the links wrap to the left.
+  // Whichever link comes last lines up with the right-hand page margin.
   a:last-child {
     justify-content: flex-end;
-  }
-
-  @include media-query($on-palm) {
-    a:first-child { justify-content: flex-start; }
-    a:last-child  { justify-content: center; }
   }
 }

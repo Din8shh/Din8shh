@@ -4,10 +4,15 @@ title: Page not found
 description: This page does not exist on din8sh.com. Go to the home page or the list of articles instead.
 permalink: /404.html
 sitemap: false
+main_link: Read the writing
+home_link: Go to the home page
+latest_heading: Latest writing
 ---
 <p>There is no page at this address. The link may be old, or the address may have a typing mistake in it.</p>
 
-<ul>
-  <li><a href="{{ '/' | relative_url }}">Go to the home page</a></li>
-  <li><a href="{{ '/blog/' | relative_url }}">See all articles</a></li>
-</ul>
+<p class="actions"><a class="button" href="{{ "/blog/" | relative_url }}">{{ page.main_link | escape }}</a> <a href="{{ "/" | relative_url }}">{{ page.home_link | escape }}</a></p>
+
+<section class="block">
+<h2>{{ page.latest_heading | escape }}</h2>
+{% include post-rows.html posts=site.posts limit=5 format="medium" %}
+</section>

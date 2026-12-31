@@ -1,0 +1,145 @@
+/**
+ * Writing: list pages, the start and end of an article, and the home lists
+ */
+
+
+
+/**
+ * Lists: the lines above the first year
+ */
+.list-intro {
+  margin: 12px 0 24px;
+  color: var(--text-soft);
+}
+
+.topic-row {
+  margin-top: 12px;
+}
+
+.year-row .link-row {
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-row .link-row,
+.year-row .link-row {
+  margin-bottom: 0;
+}
+
+
+
+/**
+ * Article: opening lines
+ */
+.post-header .back-link {
+  margin-bottom: 24px;
+}
+
+.topic-line {
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.post-header .post-meta {
+  margin: 8px 0 0;
+}
+
+.post-header .page-updated {
+  margin: 4px 0 0;
+}
+
+.post-title {
+  overflow-wrap: break-word;
+}
+
+
+
+/**
+ * Article: the way onward
+ */
+.end-rule {
+  margin: 48px 0;
+}
+
+.author-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+
+  @include media-query($on-palm) {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  p {
+    margin-bottom: 4px;
+  }
+}
+
+.portrait--small {
+  width: 48px;
+  height: 48px;
+  margin-top: 4px;
+  box-shadow: none;
+}
+
+.exit-links {
+  margin: 24px 0 0;
+}
+
+
+
+/**
+ * Home: the chosen articles
+ */
+.chosen-list {
+  margin: 0;
+  list-style: none;
+
+  > li {
+    margin: 0 0 20px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+.chosen-link {
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+
+  &:visited {
+    color: var(--text);
+  }
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
+.chosen-list .chosen-text {
+  margin-top: 4px;
+}
+
+.chosen-text,
+.chosen-meta {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.chosen-text {
+  font-size: $small-font-size;
+}
+
+.chosen-list .chosen-meta {
+  margin-top: 8px;
+  font-size: 14px;
+}

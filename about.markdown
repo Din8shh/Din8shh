@@ -59,25 +59,7 @@ selected_work:
 writing:
   heading: What I write about
   intro: I write about agritech (technology for farming), agri inputs and getting good work out of AI.
-  topics:
-    - name: Agritech
-      url: /agri_tech/
-    - name: Agri inputs
-      url: /agri_inputs/
-    - name: AI
-      url: /ai/
-    - name: Notes
-      url: /random_musings/
-  articles:
-    - title: Fake Agri Input Products
-      url: /Fake_agri_inputs/
-      date: Nov 2024
-    - title: A core assumption while building new products in agri space
-      url: /Assumptions_while_building_new_products_in_agri_space/
-      date: Sep 2024
-    - title: AI Doesn’t Understand Taste. You Have to Teach It.
-      url: /AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/
-      date: Mar 2026
+  # The three articles are the posts marked featured: true, newest first.
 
 contact:
   heading: Get in touch

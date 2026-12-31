@@ -17,7 +17,6 @@ title /
 title /people_i_follow/
 
 # Placeholder descriptions
-description /about/
 description /people_i_follow/
 description /uses_this/
 description /what_im_doin_now/
