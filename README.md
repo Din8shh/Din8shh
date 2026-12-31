@@ -87,6 +87,10 @@ The 13 older articles and the topic pages keep the addresses they have. `test/ad
 
 The workflow in `.github/workflows/site.yml` builds and checks every pull request. On `main` it also publishes the site, but only when the check passes. It runs once a day at 00:05 India time too, so a post dated today appears without a push.
 
+This depends on one repository setting: **Settings**, **Pages**, **Build and deployment**, **Source** must read **GitHub Actions**. If it is set back to **Deploy from a branch**, GitHub builds `main` by itself and publishes it without the check, so a broken page can go live. To repair that, choose **GitHub Actions** again, then open the Actions tab, choose **Site**, and press **Run workflow** on `main`.
+
+At launch, if you use Google Search Console, submit `https://din8sh.com/sitemap.xml` there and remove the old `/sitemaps.xml`.
+
 On Mondays, `.github/workflows/weekly.yml` looks for dead links to other sites, and for an About page not updated for 180 days. When it finds one the run fails and GitHub emails you. The site itself is not affected.
 
 GitHub pauses both after 60 days without a commit. Turn them back on in the Actions tab.
