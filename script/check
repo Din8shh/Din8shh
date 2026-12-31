@@ -146,6 +146,13 @@ built.each do |url, doc|
   configs = doc.css("script:not([src])").sum { |script| script.text.scan(/gtag\(\s*['"]config['"]/).length }
   fail!("analytics", url, "loads analytics #{tags} times and starts it #{configs} times, needs #{analytics} of each in a #{ENV.fetch('JEKYLL_ENV', 'development')} build") unless [tags, configs] == [analytics, analytics]
 
+  loads = doc.css('script[src], img[src], link[href]:not([rel="canonical"]):not([rel="alternate"])').filter_map { |node| node["src"] || node["href"] }
+  loads.map { |address| address[%r{\A(?:https?:)?//([^/]+)}, 1] }.compact.uniq.each do |host|
+    next if [URI(LIVE).host, "www.googletagmanager.com"].include?(host)
+
+    fail!("outside", url, "loads something from #{host}. Keep the file on this site instead", host)
+  end
+
   main = doc.at_css("main")
 
   doc.css("a[href]").filter_map { |link| internal(link["href"], url) }.uniq.each do |target|
@@ -216,11 +223,25 @@ abort "script/check: no pages found in #{SITE}." if pages.zero?
   end
 end
 
+# --- Files named in the styles ----------------------------------------------
+
+Dir.glob(File.join(SITE, "assets/**/*.css")).each do |file|
+  File.read(file, encoding: "UTF-8").scan(/url\(["']?([^"')]+)/).flatten.uniq.each do |address|
+    next if address.start_with?("data:")
+
+    target = internal(address, url_for(file))
+    fail!("style", url_for(file), "names #{address}, which is not a file on this site", address) unless target && File.file?(File.join(SITE, target))
+  end
+end
+
 # --- Facts about Dinesh -----------------------------------------------------
 
 # Descriptions are typed on each page and cannot read _data/profile.yml. So when
 # the role changes there, this names the descriptions that still have the old one.
 profile = YAML.safe_load(File.read(File.join(ROOT, "_data/profile.yml"), encoding: "UTF-8"))
+unless profile["role_line"].match?(/\S at .+ · \S/)
+  fail!("role", "_data/profile.yml", "field `role_line` must read “Job title at Employer · City”, because the job title for search engines is taken from it")
+end
 { "/" => profile["employer"]["name"], "/about/" => profile["role_line"].split(" · ").first }.each do |url, fact|
   description = built[url]&.at_css('head meta[name="description"]')&.[]("content").to_s
   fail!("role", url, "has a description that does not say “#{fact}”, as _data/profile.yml does") unless description.include?(fact)
