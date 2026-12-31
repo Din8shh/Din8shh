@@ -42,6 +42,14 @@ end
 
 OUT.glob("**/*.html").each do |file|
   doc = Nokogiri::HTML5(file.read(encoding: "UTF-8"))
+
+  # A forwarding page names the live address. Forward inside the preview instead.
+  if doc.css("meta[http-equiv]").any? { |meta| meta["http-equiv"].casecmp?("refresh") }
+    target = relative(doc.at_css('link[rel="canonical"]')["href"], file)
+    file.write(%(<!DOCTYPE html>\n<meta charset="utf-8">\n<title>Redirecting</title>\n<meta http-equiv="refresh" content="0; url=#{target}">\n<a href="#{target}">Continue</a>\n))
+    next
+  end
+
   LINKS.each do |tag, attribute|
     doc.css("#{tag}[#{attribute}]").each do |node|
       # These describe the live address and must keep it.

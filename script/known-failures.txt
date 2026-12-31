@@ -5,41 +5,20 @@
 
 # Placeholder text
 placeholder /people_i_follow/
-placeholder /product_management_posts/
 
 # Blank or nearly blank pages
-thin /agri_inputs/
-thin /agri_tech/
-thin /ai/
 thin /people_i_follow/
-thin /product_management_posts/
-thin /random_musings/
 
 # Pages without one main heading
-h1 /agri_inputs/
-h1 /agri_tech/
-h1 /ai/
 h1 /people_i_follow/
-h1 /product_management_posts/
-h1 /random_musings/
 
 # Shared titles
-title /agri_inputs/
-title /agri_tech/
-title /ai/
 title /
 title /people_i_follow/
-title /product_management_posts/
-title /random_musings/
 
 # Placeholder descriptions
 description /about/
-description /agri_inputs/
-description /agri_tech/
-description /ai/
 description /people_i_follow/
-description /product_management_posts/
-description /random_musings/
 description /uses_this/
 description /what_im_doin_now/
 
