@@ -127,10 +127,20 @@
 
 .entries .row-date {
   margin: 4px 0;
+}
 
-  // The dates move to the next line together, never half of them.
-  span {
-    white-space: nowrap;
+.row-when {
+  white-space: nowrap;
+}
+
+// Phones: organisation on one line, dates on the next, and no dot between.
+@include media-query($on-palm) {
+  .row-dot {
+    display: none;
+  }
+
+  .row-when {
+    display: block;
   }
 }
 

@@ -19,7 +19,7 @@ layout: default
       {%- for row in page.experience.rows %}
       <div>
         <h3 class="role-name">{{ row.role | escape }}</h3>
-        <p class="row-date">{{ row.organisation | escape }} · <span>{{ row.dates | escape }}</span></p>
+        <p class="row-date">{{ row.organisation | escape }}<span class="row-dot"> · </span><span class="row-when">{{ row.dates | escape }}</span></p>
         {%- if row.text %}
         <p>{{ row.text | escape }}</p>
         {%- endif %}
