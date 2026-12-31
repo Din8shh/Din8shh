@@ -1,0 +1,195 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Checks the built site and the post files. A failure here blocks the deploy.
+#
+#   script/check            check _site (build it first)
+#   script/check DIR        check another build folder
+#
+# Failures that are already known are listed in script/known-failures.txt. The
+# check fails on anything that is not in that list, and also on a listed line
+# that no longer fails, so the list can only shrink.
+
+require "bundler/setup"
+require "date"
+require "html-proofer"
+require "nokogiri"
+require "yaml"
+
+ROOT = File.expand_path("..", __dir__)
+SITE = File.expand_path(ARGV[0] || "_site", Dir.pwd)
+KNOWN_FILE = File.join(ROOT, "script/known-failures.txt")
+
+MIN_TEXT = 150
+DESCRIPTION = (50..155)
+# Phrases that never belong in finished text.
+PLACEHOLDER_TEXT = /will be updated|coming soon|lorem ipsum/i
+# Fine inside a sentence, a placeholder when it is a whole heading or link.
+PLACEHOLDER_LABEL = /\A(new post|untitled|todo)\z/i
+BANNED_META = /powered by jekyll/i
+POST_FILE = /\A\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.(md|markdown)\z/
+
+abort "script/check: #{SITE} does not exist. Run `bundle exec jekyll build` first." unless Dir.exist?(SITE)
+
+# Each failure is { key:, note: }. The key goes in known-failures.txt, so it
+# names the rule and the page and stays the same when the wording changes.
+@failures = []
+
+def fail!(rule, where, note, detail = nil)
+  @failures << { key: [rule, where, detail].compact.join(" "), note: note }
+end
+
+def squish(text)
+  text.to_s.gsub(/[[:space:]]+/, " ").strip
+end
+
+def url_for(file)
+  file.delete_prefix(SITE).sub(%r{index\.html\z}, "")
+end
+
+# --- Links, images and scripts, through html-proofer ------------------------
+
+proofer = HTMLProofer.check_directory(
+  SITE,
+  checks: %w[Links Images Scripts],
+  disable_external: true,
+  enforce_https: false,
+  # The site's own absolute addresses, in canonical links, are checked as files.
+  swap_urls: { %r{\Ahttps://din8sh\.com(?=/|\z)} => "" },
+  log_level: :fatal
+)
+begin
+  # html-proofer prints its own report and exits when it finds something. This
+  # script reports instead, so both are held back.
+  stdout = $stdout.dup
+  stderr = $stderr.dup
+  $stdout.reopen(File::NULL)
+  $stderr.reopen(File::NULL)
+  proofer.run
+rescue SystemExit
+  nil
+ensure
+  $stdout.reopen(stdout)
+  $stderr.reopen(stderr)
+end
+
+proofer.failed_checks.each do |failure|
+  target = failure.description[/(?:internally linking to|internal image|internal script) (\S.*?)(?:, which does not exist| does not exist|;|\z)/, 1]
+  rule = failure.check_name.downcase.start_with?("image") ? "image" : "link"
+  fail!(rule, url_for(File.expand_path(failure.path)), "line #{failure.line}: #{failure.description}", target || failure.description)
+end
+
+# --- Every page -------------------------------------------------------------
+
+titles = Hash.new { |hash, key| hash[key] = [] }
+descriptions = Hash.new { |hash, key| hash[key] = [] }
+pages = 0
+
+Dir.glob(File.join(SITE, "**/*.html")).sort.each do |file|
+  doc = Nokogiri::HTML5(File.read(file, encoding: "UTF-8"))
+  # Pages that only forward to a new address have nothing to read.
+  next if doc.css("meta[http-equiv]").any? { |meta| meta["http-equiv"].casecmp?("refresh") }
+
+  pages += 1
+  url = url_for(file)
+  main = doc.at_css("main")
+
+  if main.nil?
+    fail!("main", url, "has no <main> element")
+  else
+    main.css("script, style").remove
+    text = squish(main.text)
+    fail!("thin", url, "has #{text.length} characters of main text, needs #{MIN_TEXT}") if text.length < MIN_TEXT
+
+    phrase = text[PLACEHOLDER_TEXT]
+    phrase ||= main.css("h1, h2, h3, h4, h5, h6, a").map { |node| squish(node.text) }.grep(PLACEHOLDER_LABEL).first
+    fail!("placeholder", url, "contains the placeholder “#{phrase}”") if phrase
+  end
+
+  headings = doc.css("h1").length
+  fail!("h1", url, "has #{headings} <h1> headings, needs exactly one") unless headings == 1
+
+  title = squish(doc.at_css("head title")&.text)
+  description = squish(doc.at_css('head meta[name="description"]')&.[]("content"))
+
+  if title.empty?
+    fail!("title", url, "has no title")
+  elsif title.match?(BANNED_META)
+    fail!("title", url, "has a title that contains “Powered by jekyll”")
+  else
+    titles[title] << url
+  end
+
+  if description.empty?
+    fail!("description", url, "has no description")
+  elsif description.match?(BANNED_META)
+    fail!("description", url, "has a description that contains “Powered by jekyll”")
+  elsif !DESCRIPTION.cover?(description.length)
+    fail!("description", url, "has a description of #{description.length} characters, needs #{DESCRIPTION.min} to #{DESCRIPTION.max}")
+  else
+    descriptions[description] << url
+  end
+end
+
+abort "script/check: no pages found in #{SITE}." if pages.zero?
+
+{ "title" => titles, "description" => descriptions }.each do |rule, seen|
+  seen.each_value do |urls|
+    next if urls.one?
+
+    urls.each do |url|
+      others = urls - [url]
+      more = others.length > 1 ? " and #{others.length - 1} more" : ""
+      fail!(rule, url, "shares its #{rule} with #{others.first}#{more}")
+    end
+  end
+end
+
+# --- Post files -------------------------------------------------------------
+
+topics_file = File.join(ROOT, "_data/topics.yml")
+topics = File.exist?(topics_file) ? YAML.safe_load(File.read(topics_file, encoding: "UTF-8")).map { |topic| topic["slug"] } : nil
+
+Dir.glob(File.join(ROOT, "_posts/**/*")).select { |path| File.file?(path) }.sort.each do |file|
+  name = File.basename(file)
+  next if name.start_with?(".")
+
+  path = file.delete_prefix("#{ROOT}/")
+  fail!("post", path, "file name must be YYYY-MM-DD-words-with-hyphens.md, in lower case", "name") unless name.match?(POST_FILE)
+
+  begin
+    front = YAML.safe_load(File.read(file, encoding: "UTF-8")[/\A---\s*\n(.*?)\n---\s*$/m, 1].to_s, permitted_classes: [Date, Time]) || {}
+  rescue Psych::Exception => e
+    fail!("post", path, "front matter cannot be read: #{e.message}", "front-matter")
+    next
+  end
+
+  %w[title date topic description].each do |field|
+    fail!("post", path, "field `#{field}` is missing", field) if squish(front[field]).empty?
+  end
+
+  topic = front["topic"]
+  if topic && topics && !topics.include?(topic)
+    fail!("post", path, "field `topic` is “#{topic}”, which is not in _data/topics.yml (#{topics.join(', ')})", "topic")
+  end
+
+  length = squish(front["description"]).length
+  if length.positive? && !DESCRIPTION.cover?(length)
+    fail!("post", path, "field `description` has #{length} characters, needs #{DESCRIPTION.min} to #{DESCRIPTION.max}", "description")
+  end
+end
+
+# --- Report -----------------------------------------------------------------
+
+known = File.readlines(KNOWN_FILE, chomp: true, encoding: "UTF-8").map(&:strip).reject { |line| line.empty? || line.start_with?("#") }
+@failures.uniq! { |failure| failure[:key] }
+found = @failures.map { |failure| failure[:key] }
+fresh = @failures.reject { |failure| known.include?(failure[:key]) }
+fixed = known - found
+
+fresh.each { |failure| puts "FAIL  #{failure[:key]}\n      #{failure[:note]}" }
+fixed.each { |key| puts "FIXED #{key}\n      no longer fails, so delete this line from script/known-failures.txt" }
+puts unless fresh.empty? && fixed.empty?
+puts "#{pages} pages checked: #{fresh.length} new failures, #{(known & found).length} known, #{fixed.length} known but fixed."
+
+exit(fresh.empty? && fixed.empty? ? 0 : 1)

@@ -1,0 +1,60 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Builds the whole site, with drafts and future posts, for a private preview.
+#
+#   script/preview          writes _preview
+#
+# The preview is opened from a sub-path and by file name, with no web server
+# behind it to turn /about/ into /about/index.html. So every link to a page or
+# file of this site is rewritten to a relative path that names the file.
+
+require "bundler/setup"
+require "nokogiri"
+require "pathname"
+require "uri"
+
+ROOT = Pathname(__dir__).parent
+OUT = ROOT.join("_preview")
+SITE_URL = "https://din8sh.com"
+LINKS = { "a" => "href", "link" => "href", "img" => "src", "script" => "src", "source" => "src" }.freeze
+
+built = system(
+  { "JEKYLL_ENV" => "preview" },
+  "bundle", "exec", "jekyll", "build", "--drafts", "--future", "--strict_front_matter", "--destination", OUT.to_s,
+  chdir: ROOT.to_s
+)
+abort "script/preview: the build failed." unless built
+
+def relative(link, file)
+  path, suffix = link.match(/\A([^?#]*)(.*)\z/m).captures
+  path = path.delete_prefix(SITE_URL)
+  return link if path.empty? || path.start_with?("//") || path.match?(/\A[a-z][a-z0-9+.-]*:/i)
+
+  name = URI::DEFAULT_PARSER.unescape(path)
+  target = name.start_with?("/") ? OUT.join(name.delete_prefix("/")) : file.dirname.join(name)
+  target = target.join("index.html") if target.directory?
+  # A dead link stays as it is. script/check is what reports it.
+  return link unless target.file?
+
+  target.relative_path_from(file.dirname).each_filename.map { |part| URI.encode_www_form_component(part).gsub("+", "%20").gsub("%2F", "/") }.join("/") + suffix
+end
+
+OUT.glob("**/*.html").each do |file|
+  doc = Nokogiri::HTML5(file.read(encoding: "UTF-8"))
+  LINKS.each do |tag, attribute|
+    doc.css("#{tag}[#{attribute}]").each do |node|
+      # These describe the live address and must keep it.
+      next if tag == "link" && %w[canonical alternate].include?(node["rel"])
+
+      node[attribute] = relative(node[attribute], file)
+    end
+  end
+  # The home page carries a pasted analytics tag. A preview must not count visits.
+  doc.css("script").each do |script|
+    script.remove if script["src"].to_s.include?("googletagmanager.com") || script.text.include?("gtag(")
+  end
+  file.write(doc.to_html)
+end
+
+puts "Preview written to #{OUT}"

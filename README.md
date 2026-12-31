@@ -1,0 +1,41 @@
+# din8sh.com
+
+The personal site and blog of Dinesh Yadav, built with [Jekyll](https://jekyllrb.com).
+
+## Run it on your computer
+
+You need Ruby 3.3.
+
+```sh
+bundle install
+bundle exec jekyll serve    # opens at http://localhost:4000
+```
+
+If the build stops with an "invalid byte sequence" error, run `export LANG=C.UTF-8` first.
+
+## Check it
+
+```sh
+bundle exec jekyll build
+script/check
+```
+
+`script/check` fails on:
+
+- a link or image that leads nowhere
+- a page with almost no text, or with placeholder text
+- a page without exactly one main heading
+- a title or description that is missing or shared, or a description outside 50 to 155 characters
+- a post with a missing field, an unknown topic or a badly formed file name
+
+Failures that existed before the check did are listed in `script/known-failures.txt`. When you fix one, delete its line.
+
+## How a change reaches the site
+
+The workflow in `.github/workflows/site.yml` builds and checks every pull request. On `main` it also publishes the site, but only when the check passes. It runs once a day at 00:05 India time too, so a post dated today appears without a push.
+
+GitHub pauses the daily run after 60 days without a commit. Turn it back on in the Actions tab.
+
+## Preview
+
+`script/preview` builds the site into `_preview`, with drafts and future posts and without analytics. Its links are relative, so it works from any folder.

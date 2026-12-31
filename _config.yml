@@ -22,11 +22,22 @@ title: dinesh yadav
 description: >- 
   Powered by jekyll & © dinesh yadav
 baseurl: "" # the subpath of your site, e.g. /blog
+# Used for canonical links, the feed and the sitemap. GitHub Pages' built-in
+# builder filled this in by itself. The build in .github/workflows does not.
+url: https://din8sh.com
+# Decides when a dated post counts as today's.
+timezone: Asia/Kolkata
 
 # Build settings
 theme: minima
 plugins:
   - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-redirect-from
+
+# No page uses the plugin's redirects.json, so it is not published.
+redirect_from:
+  json: false
 
 # Order of the links in the site header.
 header_pages:
@@ -46,8 +57,12 @@ sass:
 # their entries' file path in the `include:` list.
 #
 exclude:
+  - _preview/
   - .claude/
   - .jekyll-cache/
   - Gemfile
   - Gemfile.lock
+  - README.md
+  - script/
+  - test/
   - vendor/

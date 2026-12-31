@@ -18,6 +18,18 @@ group :jekyll_plugins do
   gem "jekyll-feed", "~> 0.12"
 end
 
+# These load only when _config.yml lists them under `plugins`.
+gem "jekyll-redirect-from", "~> 0.16"
+gem "jekyll-seo-tag", "~> 2.8"
+gem "jekyll-sitemap", "~> 1.4"
+
+# Ruby 3.4 no longer ships these two, and Ruby 3.3 warns about it on each build.
+gem "base64"
+gem "csv"
+
+# Used by script/check.
+gem "html-proofer", "~> 5.2"
+
 # Windows and JRuby does not include zoneinfo files, so bundle the tzinfo-data gem
 # and associated library.
 platforms :mingw, :x64_mingw, :mswin, :jruby do
