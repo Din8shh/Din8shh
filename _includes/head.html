@@ -44,7 +44,10 @@
     })();
   </script>
 
-  {%- if jekyll.environment == 'production' and site.google_analytics -%}
-    {%- include google-analytics.html -%}
-  {%- endif -%}
+  {%- comment -%}
+    Only the published site counts visits. Local builds and previews never do.
+  {%- endcomment -%}
+  {%- if jekyll.environment == "production" and site.google_analytics %}
+  {% include analytics.html %}
+  {%- endif %}
 </head>

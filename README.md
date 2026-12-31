@@ -20,12 +20,15 @@ bundle exec jekyll build
 script/check
 ```
 
+To check the build that gets published, run `export JEKYLL_ENV=production` first.
+
 `script/check` fails on:
 
 - a link or image that leads nowhere
 - a page with almost no text, or with placeholder text
 - a page without exactly one main heading
 - a title or description that is missing or shared, or a description outside 50 to 155 characters
+- a page that counts visits twice, or not at all in a production build, or that counts them in any other build
 - a page without a tab icon, or without a share image of 1200 by 630 that is under 300 KB
 - a Home or About description that no longer matches the role in `_data/profile.yml`
 - a post with a missing field, an unknown topic or a badly formed file name

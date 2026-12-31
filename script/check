@@ -125,6 +125,10 @@ def share_problem(address)
   "has a share image that is not a PNG of #{SHARE_SIZE.join(' by ')}" unless size == SHARE_SIZE
 end
 
+# The published build counts each visit once. Every other build counts none.
+config = YAML.safe_load(File.read(File.join(ROOT, "_config.yml"), encoding: "UTF-8"))
+analytics = ENV["JEKYLL_ENV"] == "production" && config["google_analytics"] ? 1 : 0
+
 fail!("icon", "/favicon.ico", "does not exist") unless File.file?(File.join(SITE, "favicon.ico"))
 
 titles = Hash.new { |hash, key| hash[key] = [] }
@@ -169,6 +173,10 @@ built.each do |url, doc|
   icons = doc.css('head link[rel~="icon"]').filter_map { |link| internal(link["href"].to_s, url) }
   fail!("icon", url, "names no tab icon") if icons.empty?
   icons.reject { |icon| File.file?(File.join(SITE, icon)) }.each { |icon| fail!("icon", url, "names the tab icon #{icon}, which does not exist") }
+
+  tags = doc.css('script[src*="googletagmanager.com"]').length
+  configs = doc.css("script:not([src])").sum { |script| script.text.scan(/gtag\(\s*['"]config['"]/).length }
+  fail!("analytics", url, "loads analytics #{tags} times and starts it #{configs} times, needs #{analytics} of each in a #{ENV.fetch('JEKYLL_ENV', 'development')} build") unless [tags, configs] == [analytics, analytics]
 
   problem = share_problem(doc.at_css('head meta[property="og:image"]')&.[]("content").to_s)
   fail!("share", url, problem) if problem

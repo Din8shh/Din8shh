@@ -32,16 +32,6 @@ contact:
   rss: RSS
 ---
 
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-N48S70CJWC"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-N48S70CJWC');
-</script>
-
 <header class="intro">
 <img class="portrait" src="{{ "/images/dinesh.jpg" | relative_url }}" alt="{{ page.portrait_alt | escape }}" width="400" height="400">
 <div class="intro-text">

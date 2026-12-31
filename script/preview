@@ -58,10 +58,6 @@ OUT.glob("**/*.html").each do |file|
       node[attribute] = relative(node[attribute], file)
     end
   end
-  # The home page carries a pasted analytics tag. A preview must not count visits.
-  doc.css("script").each do |script|
-    script.remove if script["src"].to_s.include?("googletagmanager.com") || script.text.include?("gtag(")
-  end
   file.write(doc.to_html)
 end
 

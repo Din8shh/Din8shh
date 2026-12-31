@@ -30,6 +30,8 @@ author:
 twitter:
   username: din8sh
   card: summary_large_image
+# Google Analytics 4. Delete this line to switch it off on every page.
+google_analytics: G-N48S70CJWC
 baseurl: "" # the subpath of your site, e.g. /blog
 # Used for canonical links, the feed and the sitemap. GitHub Pages' built-in
 # builder filled this in by itself. The build in .github/workflows does not.
