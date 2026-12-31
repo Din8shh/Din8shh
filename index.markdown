@@ -27,7 +27,6 @@ latest:
 
 contact:
   heading: Get in touch
-  rss: RSS
 ---
 
 <!-- Google tag (gtag.js) -->
@@ -82,4 +81,4 @@ contact:
 </section>
 {% endif %}
 
-{% include contact-card.html heading=page.contact.heading rss=page.contact.rss %}
+{% include contact-card.html heading=page.contact.heading %}
