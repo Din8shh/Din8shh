@@ -51,7 +51,7 @@ contact:
   heading: Get in touch
 ---
 
-I work at UPL, which sells farmers around the world seeds and products that protect their crops. There I work on farm mechanisation. I also write here about agritech, agri inputs and AI, and I use AI every day to learn what actually works.
+I work at UPL, which sells farmers around the world seeds and products that protect their crops. There I work on farm mechanisation. I also write here about agritech, agri inputs and AI, and I’m exploring what technology and AI can do for farmers.
 
 ## What I do
 
