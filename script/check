@@ -236,15 +236,23 @@ end
 
 # --- Facts about Dinesh -----------------------------------------------------
 
-# Descriptions are typed on each page and cannot read _data/profile.yml. So when
-# the role changes there, this names the descriptions that still have the old one.
+# Home and About name the role in typed sentences and descriptions, which do not
+# read _data/profile.yml. So when the role changes there, this names the pages
+# that still have the old one.
 profile = YAML.safe_load(File.read(File.join(ROOT, "_data/profile.yml"), encoding: "UTF-8"))
 unless profile["role_line"].match?(/\S at .+ · \S/)
   fail!("role", "_data/profile.yml", "field `role_line` must read “Job title at Employer · City”, because the job title for search engines is taken from it")
 end
-{ "/" => profile["employer"]["name"], "/about/" => profile["role_line"].split(" · ").first }.each do |url, fact|
-  description = built[url]&.at_css('head meta[name="description"]')&.[]("content").to_s
-  fail!("role", url, "has a description that does not say “#{fact}”, as _data/profile.yml does") unless description.include?(fact)
+role = profile["role_line"].split(" · ").first
+employer = profile["employer"]["name"]
+%w[/ /about/].each do |url|
+  page = built[url]
+  next if page.nil? # The address list below reports a missing page.
+
+  text = squish(page.at_css("main")&.text)
+  fail!("role", url, "does not say “#{role}” in its text, as _data/profile.yml does", "text") unless text.include?(role)
+  description = page.at_css('head meta[name="description"]')&.[]("content").to_s
+  fail!("role", url, "has a description that does not name #{employer}, as _data/profile.yml does", "description") unless description.include?(employer)
 end
 
 # --- Addresses --------------------------------------------------------------
