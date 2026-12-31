@@ -310,6 +310,10 @@ Dir.glob(File.join(ROOT, "_posts/**/*")).select { |path| File.file?(path) }.sort
     fail!("post", path, "field `#{field}` is missing", field) if squish(front[field]).empty?
   end
 
+  if front["date"].respond_to?(:strftime) && front["date"].strftime("%Y-%m-%d") != name[0, 10]
+    fail!("post", path, "field `date` is #{front['date'].strftime('%Y-%m-%d')}, but the file name says #{name[0, 10]}", "date")
+  end
+
   topic = front["topic"]
   if topic && topics && !topics.include?(topic)
     fail!("post", path, "field `topic` is “#{topic}”, which is not in _data/topics.yml (#{topics.join(', ')})", "topic")

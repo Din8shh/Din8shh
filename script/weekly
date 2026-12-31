@@ -1,0 +1,83 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Finds what goes stale without anyone touching the site: links to other sites
+# that have died, and an About page nobody has updated for half a year.
+#
+#   script/weekly           reads _site (build it first)
+#   script/weekly DIR       reads another build folder
+
+require "bundler/setup"
+require "date"
+require "net/http"
+require "nokogiri"
+require "uri"
+require "yaml"
+
+ROOT = File.expand_path("..", __dir__)
+SITE = File.expand_path(ARGV[0] || "_site", Dir.pwd)
+OWN_HOST = "din8sh.com"
+ABOUT_DAYS = 180
+RETRY_AFTER = Integer(ENV.fetch("RETRY_AFTER", "30"))
+# Answers that mean "no robots", not "no page". LinkedIn uses 999.
+REFUSED = [401, 403, 405, 429, 999].freeze
+BROWSER = "Mozilla/5.0 (compatible; link check)"
+
+abort "script/weekly: #{SITE} does not exist. Run `bundle exec jekyll build` first." unless Dir.exist?(SITE)
+
+# :ok, :refused, or a sentence that says what is wrong.
+def visit(address, hops = 5)
+  return "redirects too many times" if hops.zero?
+
+  uri = URI(address)
+  response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 15, read_timeout: 20) do |http|
+    # The body is not read, so a large file costs nothing.
+    http.request_get(uri.request_uri, "User-Agent" => BROWSER, "Accept" => "*/*") { |answer| break answer }
+  end
+  code = response.code.to_i
+  return visit(URI.join(address, response["location"]).to_s, hops - 1) if code.between?(300, 399) && response["location"]
+  return :refused if REFUSED.include?(code)
+
+  code < 400 ? :ok : "answers #{code}"
+rescue URI::Error
+  "is not a valid address"
+rescue StandardError => e
+  "cannot be reached (#{e.class})"
+end
+
+pages = Hash.new { |hash, key| hash[key] = [] }
+Dir.glob(File.join(SITE, "**/*.html")).sort.each do |file|
+  page = file.delete_prefix(SITE).sub(%r{index\.html\z}, "")
+  Nokogiri::HTML5(File.read(file, encoding: "UTF-8")).css("a[href], img[src]").each do |node|
+    address = (node["href"] || node["src"]).strip.sub(/#.*\z/m, "")
+    next unless address.match?(%r{\Ahttps?://}i)
+    next if address.match?(%r{\Ahttps?://#{Regexp.escape(OWN_HOST)}(/|\z)}i)
+
+    pages[address] |= [page]
+  end
+end
+
+results = pages.keys.to_h { |address| [address, visit(address)] }
+broken = results.select { |_, result| result.is_a?(String) }.keys
+unless broken.empty?
+  # One bad minute on another site is not a dead link.
+  sleep RETRY_AFTER
+  broken.each { |address| results[address] = visit(address) }
+end
+
+dead = results.select { |_, result| result.is_a?(String) }
+dead.each { |address, result| puts "DEAD  #{address}\n      #{result}. Linked from #{pages[address].first(3).join(', ')}" }
+results.select { |_, result| result == :refused }.each_key { |address| puts "SKIP  #{address}\n      does not answer robots, so look at it yourself now and then" }
+puts "#{results.length} links to other sites: #{dead.length} dead, #{results.values.count(:refused)} not checkable."
+
+about = YAML.safe_load(File.read(File.join(ROOT, "about.markdown"), encoding: "UTF-8")[/\A---\s*\n(.*?)\n---\s*$/m, 1], permitted_classes: [Date, Time])
+updated = about["updated"]&.to_date
+age = updated && (Date.today - updated).to_i
+stale = age.nil? || age > ABOUT_DAYS
+if stale
+  puts "STALE /about/\n      #{updated ? "was last updated #{age} days ago" : 'has no `updated` date'}. Read it, correct it, and set `updated` in about.markdown to today"
+else
+  puts "About was updated #{age} days ago."
+end
+
+exit(dead.empty? && !stale ? 0 : 1)
