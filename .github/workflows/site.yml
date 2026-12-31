@@ -1,0 +1,8 @@
+name: Site
+on:
+  pull_request:
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Workflow push access works"
