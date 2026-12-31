@@ -1,0 +1,186 @@
+/**
+ * Profile: the About page, and the home introduction that shares its parts.
+ */
+
+
+
+/**
+ * Introduction: portrait, name, role line and summary
+ */
+.portrait {
+  display: block;
+  flex: 0 0 auto;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+
+.intro {
+  .portrait {
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    margin-bottom: 4px;
+  }
+
+  .role-line {
+    margin-bottom: 16px;
+  }
+
+  .lede {
+    margin-bottom: 0;
+  }
+}
+
+// About: the portrait stands beside the text when there is room.
+@media screen and (min-width: $on-palm + 1px) {
+  .intro--wide {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+
+    .portrait {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 0;
+    }
+  }
+}
+
+.role-line {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 450;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 24px 0 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+
+
+/**
+ * Blocks: the sections of Home and About
+ */
+.block {
+  margin-top: 56px;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  @include media-query($on-palm) {
+    margin-top: 40px;
+  }
+}
+
+// The first row's own padding already separates it from what comes before.
+.block > h2 + .rows,
+.block > p + .rows {
+  margin-top: -8px;
+}
+
+.more {
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+}
+
+
+
+/**
+ * Experience
+ */
+.role-name {
+  margin: 0;
+  font-size: $base-font-size;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+
+  ~ p {
+    margin-bottom: 0;
+  }
+
+  ~ .role-line + p {
+    margin-top: 4px;
+  }
+}
+
+
+
+/**
+ * Selected work
+ */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-left: 0;
+  list-style: none;
+
+  li,
+  p {
+    margin-bottom: 0;
+  }
+
+  @include media-query($on-palm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fact {
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+}
+
+.fact-label {
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+
+
+/**
+ * A row of short links: topics and contact channels
+ */
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-left: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 450;
+  list-style: none;
+
+  li {
+    margin-bottom: 0;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+.card .link-row {
+  margin-bottom: -8px;
+}

@@ -1,16 +1,84 @@
 ---
-layout: page
+layout: profile
 title: about
 permalink: /about/
---- 
-Hi, I'm Dinesh, an AgriTech operator with over 5 years of experience, currently working at the intersection of agricultural inputs and farm mechanization as **Manager - New Business** at an AgriTech company based in Bengaluru, India.
+description: What Dinesh Yadav does as Manager, Growth Strategies at UPL, the jobs that came before, and three articles to start with.
 
-### A Quick Look Into My Career So Far
+# The words on this page live here. The name, role line, areas of work, contact
+# sentence and channels live in _data/profile.yml, because Home shows them too.
+updated: 2026-12-31
+updated_label: Updated
 
-I began my career as a **Field Assistant** at an *agricultural input company* in October 2019.
+portrait_alt: Illustrated portrait of Dinesh Yadav, with one side of the face fading into a pale background.
+summary: >-
+  I work at UPL, which sells farmers around the world seeds and products that
+  protect their crops. I’m on the business side of a service that brings
+  machines to farmers’ fields. That means its price, how farmers find it and
+  why they come back.
 
-In December 2020, I **founded** my own startup, *Farmer Amigo*, in Rural Bengaluru. At Farmer Amigo, I built farming communities where each group of 20 farmers was led by a farmer partner. This structure enabled us to efficiently deliver multiple services, starting with 24-hour delivery of agricultural inputs. We introduced a simple monthly farmer membership plan (₹199/month) that included crop advisory, weather advisory, and door-delivery of agricultural inputs. The operations scaled to serve over 2,000 farmers before we had to pause in September 2022 due to funding constraints.
+what_i_do:
+  heading: What I do
+  intro: >-
+    Farmers book a machine for a field job, such as spraying a crop, and pay by
+    the acre. An operator runs it.
 
-Subsequently, I moved to Delhi NCR to join a venture-backed agri-startup as part of their **Product team.** There, I developed farmer-facing products and led user research before returning to Bengaluru for my current role.
+# Newest first. Leave text out for a row with no description.
+experience:
+  heading: Experience
+  rows:
+    - dates: Apr 2024 to now
+      role: Manager, Growth Strategies
+      organisation: UPL
+    - dates: Sep 2022 to Apr 2024
+      role: Associate Product Manager, then Product Manager
+      organisation: FarMart, Delhi NCR
+      text: I led user research and built a crop calendar and a weather feature for farmers.
+    - dates: Dec 2020 to Sep 2022
+      role: Founder
+      organisation: Farmer Amigo, rural Bengaluru
+      text: >-
+        We served over 2,000 farmers and delivered agri inputs (what farmers buy
+        to grow a crop) within 24 hours. We paused for lack of funding.
+    - dates: Oct 2019 to 2020
+      role: Field Assistant
+      organisation: SWAL Corporation, a UPL company
+      text: I visited farmers’ fields and ran product trials with farmers and dealers around Hosur, Tamil Nadu.
+    - dates: 2015 to 2019
+      role: B.Sc in Agriculture
+      organisation: PGP College of Agricultural Sciences
 
-Feel free to connect with me if you're an operator or building solutions in the AgriTech or agricultural inputs space. You can find me on [X (formerly Twitter)](https://x.com/din8sh) and [LinkedIn.](https://www.linkedin.com/in/din8sh/)
+# Two to four results. With no rows, the whole section disappears.
+selected_work:
+  heading: Selected work
+  rows:
+    - fact: ₹199 a month
+      label: "A farmer’s membership at Farmer Amigo: crop advice, weather advice and doorstep delivery."
+    - fact: 1,300+ agriculture students
+      label: From 13 states, in my volunteer-run Discord community, started in 2020.
+
+writing:
+  heading: What I write about
+  intro: I write about agritech (technology for farming), agri inputs and getting good work out of AI.
+  topics:
+    - name: Agritech
+      url: /agri_tech/
+    - name: Agri inputs
+      url: /agri_inputs/
+    - name: AI
+      url: /ai/
+    - name: Notes
+      url: /random_musings/
+  articles:
+    - title: Fake Agri Input Products
+      url: /Fake_agri_inputs/
+      date: Nov 2024
+    - title: A core assumption while building new products in agri space
+      url: /Assumptions_while_building_new_products_in_agri_space/
+      date: Sep 2024
+    - title: AI Doesn’t Understand Taste. You Have to Teach It.
+      url: /AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/
+      date: Mar 2026
+
+contact:
+  heading: Get in touch
+---

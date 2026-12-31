@@ -1,0 +1,84 @@
+---
+layout: default
+---
+{%- comment -%}
+  The About page. Words come from the page's front matter and from
+  _data/profile.yml, never from this file.
+{%- endcomment -%}
+{%- assign profile = site.data.profile -%}
+<article class="profile">
+  <header class="intro intro--wide">
+    <img class="portrait" src="{{ "/images/dinesh.jpg" | relative_url }}" alt="{{ page.portrait_alt | escape }}" width="400" height="400">
+    <div class="intro-text">
+      <h1>{{ profile.name | escape }}</h1>
+      <p class="role-line">{{ profile.role_line | escape }}</p>
+      <p class="lede">{{ page.summary | escape }}</p>
+    </div>
+  </header>
+
+  <section class="block">
+    <h2>{{ page.what_i_do.heading | escape }}</h2>
+    {%- if page.what_i_do.intro %}
+    <p>{{ page.what_i_do.intro | escape }}</p>
+    {%- endif %}
+    {% include area-rows.html areas=profile.areas %}
+  </section>
+
+  {%- if page.experience.rows.size > 0 %}
+  <section class="block">
+    <h2>{{ page.experience.heading | escape }}</h2>
+    <div class="rows">
+      {%- for row in page.experience.rows %}
+      <div>
+        <p class="row-date">{{ row.dates | escape }}</p>
+        <div>
+          <h3 class="role-name">{{ row.role | escape }}</h3>
+          <p class="role-line">{{ row.organisation | escape }}</p>
+          {%- if row.text %}
+          <p>{{ row.text | escape }}</p>
+          {%- endif %}
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+
+  {%- if page.selected_work.rows.size > 0 %}
+  <section class="block">
+    <h2>{{ page.selected_work.heading | escape }}</h2>
+    <ul class="facts">
+      {%- for row in page.selected_work.rows %}
+      <li>
+        <p class="fact">{{ row.fact | escape }}</p>
+        <p class="fact-label">{{ row.label | escape }}</p>
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+
+  <section class="block">
+    <h2>{{ page.writing.heading | escape }}</h2>
+    <p>{{ page.writing.intro | escape }}</p>
+    <ul class="link-row">
+      {%- for topic in page.writing.topics %}
+      <li><a href="{{ topic.url | relative_url }}">{{ topic.name | escape }}</a></li>
+      {%- endfor %}
+    </ul>
+    <ul class="writing-list">
+      {%- for article in page.writing.articles %}
+      <li>
+        <a class="writing-link" href="{{ article.url | relative_url }}">{{ article.title | escape }}</a>
+        <span class="writing-date">{{ article.date | escape }}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+
+  {% include contact-card.html heading=page.contact.heading %}
+
+  {%- if page.updated %}
+  <p class="page-updated">{{ page.updated_label | escape }} <time datetime="{{ page.updated | date: "%Y-%m-%d" }}">{{ page.updated | date: "%-d %B %Y" }}</time></p>
+  {%- endif %}
+</article>
