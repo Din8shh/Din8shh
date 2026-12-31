@@ -3,11 +3,7 @@
 # Delete a line when its page is fixed. The check insists on it, so this list
 # only gets shorter. It must be empty before launch.
 
-# Dead links
-link /blog/ /new_post/
-
 # Placeholder text
-placeholder /blog/
 placeholder /people_i_follow/
 placeholder /product_management_posts/
 
