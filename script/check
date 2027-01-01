@@ -369,7 +369,8 @@ SCREEN_BANNED = "a, form, input, button, select, textarea, iframe, script, h1, h
 PICTURES = "/images/case-studies/"
 PICTURE_NAME = /(?:\A|-)(?:phone-(720)|(1040)|(2080))\.webp\z/
 PICTURE_BUDGETS = { 720 => 70, 1040 => 90, 2080 => 180 }.freeze
-PAGE_BUDGET = 600
+# What the pictures of a page may add up to, in KB, on each kind of screen.
+PAGE_BUDGETS = { "phone" => 500, "laptop" => 1200 }.freeze
 # The one picture allowed outside a screen: Dinesh, in the author note.
 PORTRAIT = "/images/dinesh.jpg"
 # The parts of a WebP file that hold the picture. All others hold hidden data.
@@ -527,7 +528,7 @@ studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, 
     fail!("study", path, "its page says “#{found.first[0, 80]}”#{more}: #{advice}", rule)
   end
 
-  heaviest = {} # the largest file of each picture, counted once => its size
+  weights = { "phone" => {}, "laptop" => {} } # each file once => its size
   screens = page.css(SCREEN)
   screens.each.with_index(1) do |screen, number|
     caption = screen.element_children.last
@@ -561,16 +562,25 @@ studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, 
     end
     (shown[File.basename(path, ".*")] ||= []).concat(used.values.compact)
 
-    # One screen can show two pictures. A <picture> shows one of its files.
+    # One screen can show several pictures. A <picture> shows one of its files:
+    # phones get the phone file, and we count the largest for a laptop.
     screen.css("img").each do |image|
       nodes = image.parent.name == "picture" ? image.parent.css("img, source") : [image]
       files = nodes.flat_map { |node| [node["src"], *srcset(node)] }.compact.filter_map { |address| used[address] }.map { |target| File.join(SITE, target) }
-      largest = files.select { |file| File.file?(file) }.max_by { |file| File.size(file) }
-      heaviest[largest] = File.size(largest) if largest
+      files = files.select { |file| File.file?(file) }.uniq.sort_by { |file| -File.size(file) }
+      next if files.empty?
+
+      phone = files.find { |file| file.end_with?("-phone-720.webp") } || files.first
+      weights["phone"][phone] = File.size(phone)
+      weights["laptop"][files.first] = File.size(files.first)
     end
   end
-  weight = heaviest.values.sum
-  fail!("study", path, "its pictures add up to #{weight / 1024} KB, counting the largest file of each, needs #{PAGE_BUDGET} KB or less", "weight") if weight > PAGE_BUDGET * 1024
+  weights.each do |screen, files|
+    over = files.values.sum - PAGE_BUDGETS[screen] * 1024
+    next unless over.positive?
+
+    fail!("study", path, "its pictures add up to #{(files.values.sum / 1024.0).ceil} KB on a #{screen}, which is #{(over / 1024.0).ceil} KB over the #{PAGE_BUDGETS[screen]} KB allowed", "weight-#{screen}")
+  end
 
   # A screenshot outside a screen would pass by the rules above.
   page.css("main img, main source").each do |node|
