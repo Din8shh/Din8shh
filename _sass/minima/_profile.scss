@@ -97,6 +97,25 @@
   font-size: 15px;
 }
 
+// An arrow after the label. It is decoration, so screen readers skip it.
+.more a {
+  white-space: nowrap;
+
+  &::after {
+    content: "\2192";
+    content: #{'"\2192" / ""'};
+    display: inline-block;
+    margin-left: 0.35em;
+    transition: transform var(--motion-fast) var(--ease-out);
+  }
+
+  @include hover {
+    &::after {
+      @include movement { transform: translateX(3px); }
+    }
+  }
+}
+
 
 
 /**

@@ -1,0 +1,61 @@
+/**
+ * Motion: the home introduction and the fade between pages
+ *
+ * The scale is in minima.scss. Hover and press changes sit with their parts.
+ */
+
+
+
+/**
+ * Home: the introduction rises in, one part after the other
+ *
+ * A script in head.html adds `intro-play` to <html> on a visitor's first page,
+ * when that page is home. The hidden start exists only inside the keyframes. So
+ * if the script, the class or the animation fails, the page simply shows.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@include movement {
+  .intro-play .home {
+    // Steps of a seventh of --motion-enter, which is 60ms.
+    @each $step, $part in (
+      0: "> :first-child",
+      1: "> h1",
+      2: "> h1 + p",
+      3: "> h1 ~ ul:not([class]) > li:first-child",
+      4: "> h1 ~ ul:not([class]) > li:nth-child(2)",
+      5: "> h1 ~ ul:not([class]) > li:nth-child(n + 3)",
+      6: "> h2, > h2 ~ *"
+    ) {
+      #{$part} {
+        animation: rise var(--motion-enter) var(--ease-out) backwards;
+        animation-delay: calc(var(--motion-enter) * #{$step} / 7);
+      }
+    }
+  }
+}
+
+
+
+/**
+ * Every page: a plain fade from the old page to the new one
+ *
+ * Browsers that don't know this rule change pages at once, as before.
+ */
+@include movement {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--motion-fast);
+    animation-timing-function: var(--ease);
+  }
+}
