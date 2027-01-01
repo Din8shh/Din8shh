@@ -4,6 +4,12 @@
 #
 # Kept: Latin letters, punctuation, the rupee sign and arrows. Weights 400 to
 # 600, italic at 400 only. Newsreader keeps its optical sizes.
+#
+# Caveat is for the handwritten caption on the home page. It keeps basic Latin
+# letters, digits and punctuation, so the caption can say something else without
+# a new file. It also swaps in second shapes for some letters, which makes it
+# look written by hand. All of them would double the file, so it keeps the ones
+# that "writing to understand" uses.
 set -eu
 
 out="$(cd "$(dirname "$0")/.." && pwd)/assets/fonts"
@@ -12,6 +18,9 @@ trap 'rm -rf "$tmp"' EXIT
 
 characters="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20B9,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD"
 features="calt,ccmp,dnom,frac,kern,liga,locl,mark,mkmk,numr,pnum,rvrn,tnum"
+
+caveat_characters="U+0020-007E,U+00A0,U+2013-2014,U+2018-2019,U+201C-201D,U+2026"
+caveat_shapes="a.ss02,d.ss01,e.ss01,g.ss01,i.ss01,n.ss02,o.ss02,r.ss01,r.ss02,t.ss01,t.ss02"
 
 # font SOURCE NAME LIMITS...
 font() {
@@ -24,3 +33,7 @@ font() {
 font "inter/Inter%5Bopsz,wght%5D.ttf" inter opsz=14 wght=400:600
 font "newsreader/Newsreader%5Bopsz,wght%5D.ttf" newsreader wght=400:600
 font "newsreader/Newsreader-Italic%5Bopsz,wght%5D.ttf" newsreader-italic wght=400
+
+curl -fsSL -o "$tmp/caveat.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/Caveat%5Bwght%5D.ttf"
+fonttools varLib.instancer -q "$tmp/caveat.ttf" wght=400 -o "$tmp/caveat-cut.ttf"
+pyftsubset "$tmp/caveat-cut.ttf" --unicodes="$caveat_characters" --glyphs="$caveat_shapes" --no-layout-closure --layout-features="$features" --flavor=woff2 --output-file="$out/caveat.woff2"
