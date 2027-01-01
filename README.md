@@ -71,7 +71,6 @@ To check the build that gets published, run `export JEKYLL_ENV=production` first
 - a page that loads a font, image or script from another site, apart from analytics
 - a page without a tab icon, or without a share image of 1200 by 630 that is under 300 KB
 - a Home or About page that no longer gives the role in `_data/profile.yml`, or whose description no longer names the employer
-- a handwritten caption that differs from the words its font was cut for, which are in `script/fonts`
 - a post with a missing field, an unknown topic, a badly formed file name or a date that differs from its file name
 - an address in `test/addresses.txt` that no longer does what its line says
 - a link to an address that only forwards to another one
@@ -92,7 +91,9 @@ This depends on one repository setting: **Settings**, **Pages**, **Build and dep
 
 At launch, if you use Google Search Console, submit `https://din8sh.com/sitemap.xml` there and remove the old `/sitemaps.xml`.
 
-On Mondays, `.github/workflows/weekly.yml` looks for dead links to other sites, and for an About page not updated for 180 days. When it finds one the run fails and GitHub emails you. The site itself is not affected.
+On Mondays, `.github/workflows/weekly.yml` looks for dead links to other sites, for an About page not updated for 180 days, and for a handwritten caption that differs from the words its font was cut for. When it finds one the run fails and GitHub emails you. The site itself is not affected.
+
+A new caption shows as soon as you commit it, with plainer letters until its font is cut again. To do that, put the words in `script/fonts` and run `script/fonts caveat`.
 
 GitHub pauses both after 60 days without a commit. Turn them back on in the Actions tab.
 

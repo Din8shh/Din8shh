@@ -234,27 +234,6 @@ Dir.glob(File.join(SITE, "assets/**/*.css")).each do |file|
   end
 end
 
-# --- The handwritten caption ------------------------------------------------
-
-# Caveat is cut for one caption: other words still show, but with fewer of the
-# second letter shapes that make it look handwritten. script/fonts has the words.
-if File.file?(File.join(SITE, "assets/fonts/caveat.woff2"))
-  caption = File.read(File.join(ROOT, "script/fonts"), encoding: "UTF-8")[/^caption="(.+)"$/, 1].to_s
-  styles = File.read(File.join(SITE, "assets/main.css"), encoding: "UTF-8")
-  selectors = styles.scan(/([^{};]+)\{[^{}]*font-family:\s*(?:var\(--font-hand\)|"?Caveat\b)[^{}]*\}/).flatten.map(&:strip) - ["@font-face"]
-  handwritten = built.flat_map do |url, page|
-    selectors.flat_map { |selector| page.css(selector).to_a }.uniq.map { |node| [url, squish(node.text)] }
-  end
-  handwritten.each do |url, text|
-    next if text == caption
-
-    fail!("caption", url, "says “#{text}” in the handwritten font, which was cut for “#{caption}”. Put the new words in script/fonts and run `script/fonts caveat`", text)
-  end
-  if handwritten.empty?
-    fail!("caption", "assets/fonts/caveat.woff2", "is not used on any page. Remove it, its licence, its @font-face in _fonts.scss, its preload in head.html and its part of script/fonts")
-  end
-end
-
 # --- Facts about Dinesh -----------------------------------------------------
 
 # Home and About name the role in typed sentences and descriptions, which do not

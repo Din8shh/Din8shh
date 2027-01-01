@@ -14,9 +14,9 @@
 # Caveat is for the handwritten caption on the home page. It keeps basic Latin
 # letters, digits and punctuation. It also swaps in second shapes for some
 # letters, which makes it look written by hand. All of them would double the
-# file, so it keeps the ones that the caption below uses. script/check fails
-# when the page says something else. Then change the words here, and run
-# `script/fonts caveat`.
+# file, so it keeps the ones that the caption below uses. Other words still
+# show, with plainer letters, and script/weekly reports them. Then change the
+# words here, and run `script/fonts caveat`.
 set -eu
 
 caption="writing to understand"

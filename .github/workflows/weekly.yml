@@ -1,4 +1,5 @@
-# Looks for dead links to other sites and an About page that has gone stale.
+# Looks for dead links to other sites, an About page that has gone stale, and a
+# handwritten font that was cut for an earlier caption.
 # A failed run is the message: GitHub emails it, and nothing on the site changes.
 name: Weekly look
 
@@ -17,7 +18,7 @@ permissions:
 
 jobs:
   look:
-    name: Links and About page
+    name: Links, About page and caption
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
