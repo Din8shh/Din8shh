@@ -144,6 +144,11 @@
 
   > figcaption {
     margin-top: 10px;
+    line-height: 1.5;
+
+    @include media-query($on-palm) {
+      font-size: 14px;
+    }
   }
 }
 
@@ -174,72 +179,44 @@
 }
 
 // Sits on a picture, not on the page, so its colours are the same in both themes.
-// --x and --y are its place on the desktop picture, --px and --py on the phone one.
-// It stays 14px inside the frame, so that a small picture never cuts it off.
+// --px and --py are its place on the phone picture, --x and --y on the laptop one.
+// It stays inside the frame, so that a small picture never cuts it off.
 .shot-mark {
+  --size: 24px;
+  --edge: calc(var(--size) / 2 + 2px); // Half of it, and its white ring.
   position: absolute;
-  top: clamp(14px, var(--top, var(--y)), 100% - 14px);
-  left: clamp(14px, var(--left, var(--x)), 100% - 14px);
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
+  top: clamp(var(--edge), var(--top, var(--py)), 100% - var(--edge));
+  left: clamp(var(--edge), var(--left, var(--px)), 100% - var(--edge));
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   color: #fff;
   background: #14140f;
   box-shadow: 0 0 0 2px #fff, 0 1px 6px rgba(0, 0, 0, 0.35);
-}
 
-.shot--wide {
-  // Wider than the text from here on, so the tool's own text can be read.
-  @media (min-width: 1100px) {
-    .shot-frame {
-      --width: min(1040px, 100vw - 80px);
-      width: var(--width);
-      margin-left: calc((100% - var(--width)) / 2);
-    }
-  }
-
-  // The same width at which the picture changes in shot.html.
-  &.has-phone {
-    @media (max-width: 600px) {
-      .shot-frame {
-        max-width: 360px;
-        margin: 0 auto;
-      }
-
-      .shot-mark {
-        --top: var(--py);
-        --left: var(--px);
-      }
-    }
+  // The smallest phones: clear of the words beside it on a small picture.
+  @media (max-width: 340px) {
+    --size: 20px;
   }
 }
 
-// A wide picture that phones skip, or a note that is for the wide picture only.
-// The same width again, so that a note goes when its picture changes.
-@media (max-width: 600px) {
-  .not-on-phone,
-  .has-phone .not-on-phone {
-    display: none;
+// A phone picture takes the whole column of a phone, and fits on its screen.
+.shot-frame {
+  --limit: 400px;
+  width: 100%; // Holds the place of a picture that has not loaded yet.
+  max-width: var(--limit);
+  margin: 0 auto;
+
+  // In a low window the height decides. --shape is the width for each pixel of
+  // height, so the picture is never taller than the window less 24px.
+  @media (max-height: 500px) {
+    max-width: min(var(--limit), (100vh - 24px) * var(--shape));
   }
 }
 
-.shot--phone,
-.shot--pair {
-  .shot-mark {
-    --top: var(--py);
-    --left: var(--px);
-  }
-}
-
-.shot--phone {
-  .shot-frame {
-    width: 100%; // Holds the place of a picture that has not loaded yet.
-    max-width: 320px;
-    margin: 0 auto;
-  }
-
-  // Notes and caption beside the picture, centred on it together.
-  @media (min-width: 720px) {
+// Notes and caption beside the picture, centred on it together.
+.shot--single {
+  @media (min-width: 640px) {
     display: grid;
     grid-template-columns: 320px minmax(0, 1fr);
     column-gap: 28px;
@@ -255,20 +232,48 @@
   }
 }
 
+// Wider than the text, so that the tool's own text can be read.
+.shot--wide {
+  @include laptop-pictures {
+    display: block;
+
+    .shot-frame {
+      --limit: min(1040px, 100vw - 80px);
+      width: var(--limit);
+      margin-left: calc((100% - var(--limit)) / 2);
+    }
+
+    .shot-mark {
+      --top: var(--y);
+      --left: var(--x);
+    }
+
+    .screen-notes {
+      margin-top: 12px;
+    }
+  }
+}
+
+// A laptop picture that has no place among the phone ones, or a note that is for
+// the laptop picture only.
+.not-on-phone,
+.screen-notes .not-on-phone {
+  @include phone-pictures {
+    display: none;
+  }
+}
+
 .shot-pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 300px));
+  grid-template-columns: repeat(2, minmax(0, 332px));
   gap: 24px;
   align-items: end; // Keeps the pictures level when one label takes two lines.
   justify-content: center;
 
+  // One under the other on a phone, where side by side is too small to read.
   @include media-query($on-palm) {
-    gap: 12px;
-
-    .shot--stack & {
-      grid-template-columns: minmax(0, 300px);
-      gap: 24px;
-    }
+    grid-template-columns: minmax(0, 400px);
+    gap: 16px;
   }
 }
 

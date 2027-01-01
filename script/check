@@ -369,6 +369,9 @@ SCREEN_BANNED = "a, form, input, button, select, textarea, iframe, script, h1, h
 PICTURES = "/images/case-studies/"
 PICTURE_NAME = /(?:\A|-)(?:phone-(720)|(1040)|(2080))\.webp\z/
 PICTURE_BUDGETS = { 720 => 70, 1040 => 90, 2080 => 180 }.freeze
+# A phone picture has to fit on the screen of a phone, below the header. Height
+# for each pixel of width: 820 at 720, as in script/screenshots.
+PHONE_SHAPE = 1.14
 # What the pictures of a page may add up to, in KB, on each kind of screen.
 PAGE_BUDGETS = { "phone" => 600, "laptop" => 1200 }.freeze
 # The one picture allowed outside a screen: Dinesh, in the author note.
@@ -398,11 +401,11 @@ def texts(node)
   words.map { |text| squish(text) }.reject(&:empty?)
 end
 
-# The width of a WebP file and the names of its parts, or nil for another file.
+# The size of a WebP file and the names of its parts, or nil for another file.
 def webp(data)
   return unless data[0, 4] == "RIFF" && data[8, 4] == "WEBP"
 
-  width = nil
+  width = height = nil
   parts = []
   at = 12
   while at + 8 <= data.bytesize
@@ -411,14 +414,19 @@ def webp(data)
     body = data[at + 8, 10].to_s
     parts << name.inspect.delete('"')
     case name
-    when "VP8 " then width ||= body[6, 2].to_s.unpack1("v").to_i & 0x3fff
-    when "VP8L" then width ||= (body[1, 4].to_s.unpack1("V").to_i & 0x3fff) + 1
+    when "VP8 "
+      width ||= body[6, 2].to_s.unpack1("v").to_i & 0x3fff
+      height ||= body[8, 2].to_s.unpack1("v").to_i & 0x3fff
+    when "VP8L"
+      bits = body[1, 4].to_s.unpack1("V").to_i
+      width ||= (bits & 0x3fff) + 1
+      height ||= ((bits >> 14) & 0x3fff) + 1
     end
     at += 8 + size + (size & 1)
   end
   # Something that does not fit in a part is hidden data too.
   parts << "the end of the file" unless at == data.bytesize && data[4, 4].unpack1("V") + 8 == data.bytesize
-  { width: width, parts: parts }
+  { width: width, height: height, parts: parts }
 end
 
 # A date with a time is not a plain date, and could fall on another day.
@@ -549,6 +557,16 @@ studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, 
       missing << 'loading="lazy"' unless image["loading"] == "lazy"
       fail!("study", path, "screen #{number} has a picture without #{missing.join(', ')}", "screen-#{number}-picture") if missing.any?
     end
+    # Without a phone version, a phone gets the laptop picture, too small to read.
+    screen.css("img").each do |image|
+      wide = [image["src"], *srcset(image)].compact.find { |address| address.match?(/-(?:1040|2080)\.webp\z/) }
+      next if wide.nil?
+
+      sources = image.parent.name == "picture" ? image.parent.css("source").flat_map { |source| srcset(source) } : []
+      next if sources.any? { |address| address.end_with?("-phone-720.webp") }
+
+      fail!("study", path, "screen #{number} shows #{wide} without a phone version: a <source> that names a -phone-720.webp file", "screen-#{number}-phone-#{wide}")
+    end
     used = screen.css("img, source").flat_map do |node|
       named = [node["src"], *srcset(node)].compact
       fail!("study", path, "screen #{number} has an <#{node.name}> that names no file", "screen-#{number}-empty") if named.empty?
@@ -633,6 +651,10 @@ Dir.glob(File.join(SITE, PICTURES, "**/*"), File::FNM_DOTMATCH).select { |file| 
     fail!("picture", path, "is not a WebP file", "format")
   else
     fail!("picture", path, "is #{picture[:width]} pixels wide, but its name says #{needed}", "width") if needed && picture[:width] != needed
+    tallest = (picture[:width].to_i * PHONE_SHAPE).floor
+    if needed == 720 && picture[:height].to_i > tallest
+      fail!("picture", path, "is #{picture[:width]} x #{picture[:height]} pixels, too tall to fit on a phone. The tallest allowed is #{tallest}", "height")
+    end
     hidden = picture[:parts].uniq - WEBP_PARTS
     fail!("picture", path, "holds hidden data (#{hidden.map(&:strip).join(', ')}). Make it again with script/screenshots", "hidden") if hidden.any?
   end
