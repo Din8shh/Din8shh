@@ -2,6 +2,6 @@
 layout: list
 title: Agri inputs
 topic: agri-inputs
-description: Agri inputs are what farmers buy to grow a crop, and these articles cover who sells them, on what credit, and what goes wrong.
+description: "My takes on the agri input trade: why farmers stay with their retailers, how credit keeps it moving, and how fake products get sold."
 permalink: /agri_inputs/
 ---
