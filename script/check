@@ -13,6 +13,7 @@
 require "bundler/setup"
 require "date"
 require "html-proofer"
+require "json"
 require "nokogiri"
 require "uri"
 require "yaml"
@@ -140,6 +141,14 @@ built.each do |url, doc|
   next if forwards.key?(url)
 
   pages += 1
+
+  doc.css('script[type="application/ld+json"]').each do |script|
+    JSON.parse(script.text)
+    escaped = script.text[/.{0,20}&(?:amp|quot|lt|gt|#\d+);.{0,20}/]
+    fail!("json", url, "has HTML code in its data for search engines: “#{escaped}”", "escaped") if escaped
+  rescue JSON::ParserError
+    fail!("json", url, "has data for search engines that is not valid JSON", "invalid")
+  end
 
   # Before the text check below, which takes the scripts out of <main>.
   tags = doc.css('script[src*="googletagmanager.com"]').length
