@@ -180,17 +180,24 @@
 
 // Sits on a picture, not on the page, so its colours are the same in both themes.
 // --px and --py are its place on the phone picture, --x and --y on the laptop one.
-// It stays 14px inside the frame, so that a small picture never cuts it off.
+// It stays inside the frame, so that a small picture never cuts it off.
 .shot-mark {
+  --size: 24px;
+  --edge: calc(var(--size) / 2 + 2px); // Half of it, and its white ring.
   position: absolute;
-  top: clamp(14px, var(--top, var(--py)), 100% - 14px);
-  left: clamp(14px, var(--left, var(--px)), 100% - 14px);
-  width: 24px;
-  height: 24px;
-  margin: -12px 0 0 -12px;
+  top: clamp(var(--edge), var(--top, var(--py)), 100% - var(--edge));
+  left: clamp(var(--edge), var(--left, var(--px)), 100% - var(--edge));
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   color: #fff;
   background: #14140f;
   box-shadow: 0 0 0 2px #fff, 0 1px 6px rgba(0, 0, 0, 0.35);
+
+  // The smallest phones: clear of the words beside it on a small picture.
+  @media (max-width: 340px) {
+    --size: 20px;
+  }
 }
 
 // A phone picture takes the whole column of a phone, and fits on its screen.

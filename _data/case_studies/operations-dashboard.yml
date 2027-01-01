@@ -111,11 +111,11 @@ shots:
     phone: [360, 220]
     notes:
     - text: 57 more units running a day.
-      phone: [4, 22.8]
+      phone: [4, 31]
     - text: One more acre a day from each.
-      phone: [4, 49]
+      phone: [4, 57]
     - text: Now the season reaches the target.
-      phone: [4, 74.5]
+      phone: [4, 82.5]
 
   team:
     first:
