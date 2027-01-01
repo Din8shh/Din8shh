@@ -24,6 +24,7 @@
   }
 
   &:focus {
+    color: var(--text);
     top: 8px;
   }
 }
@@ -42,16 +43,21 @@
   background: var(--accent);
   border-radius: 8px;
   text-decoration: none;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--motion-fast) var(--ease),
+              transform var(--motion-fast) var(--ease-out);
 
   &,
-  &:visited,
-  &:hover {
+  &:visited {
     color: var(--bg);
   }
 
-  &:hover {
+  @include hover {
+    color: var(--bg);
     background: var(--accent-hover);
+  }
+
+  &:active {
+    @include movement { transform: scale(0.98); }
   }
 
   // Keeps the button's own corners when the shared focus ring appears.

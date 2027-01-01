@@ -91,7 +91,9 @@ This depends on one repository setting: **Settings**, **Pages**, **Build and dep
 
 At launch, if you use Google Search Console, submit `https://din8sh.com/sitemap.xml` there and remove the old `/sitemaps.xml`.
 
-On Mondays, `.github/workflows/weekly.yml` looks for dead links to other sites, and for an About page not updated for 180 days. When it finds one the run fails and GitHub emails you. The site itself is not affected.
+On Mondays, `.github/workflows/weekly.yml` looks for dead links to other sites, for an About page not updated for 180 days, and for a handwritten caption that differs from the words its font was cut for. When it finds one the run fails and GitHub emails you. The site itself is not affected.
+
+A new caption shows as soon as you commit it, with plainer letters until its font is cut again. To do that, put the words in `script/fonts` and run `script/fonts caveat`.
 
 GitHub pauses both after 60 days without a commit. Turn them back on in the Actions tab.
 

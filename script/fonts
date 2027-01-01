@@ -1,26 +1,77 @@
 #!/bin/sh
 # Rebuilds assets/fonts from the open source originals in google/fonts. Only
-# needed to add a character or a weight. Needs Python with fonttools and brotli.
+# needed to add a character or a weight, or to change the handwritten caption.
+#
+#   script/fonts            rebuild every font
+#   script/fonts caveat     rebuild one: inter, newsreader, newsreader-italic or caveat
+#
+# Needs Python with these, and no others, for the same bytes on every run:
+#   pip install fonttools==4.69.1 brotli==1.2.1 uharfbuzz==0.57.0
 #
 # Kept: Latin letters, punctuation, the rupee sign and arrows. Weights 400 to
 # 600, italic at 400 only. Newsreader keeps its optical sizes.
+#
+# Caveat is for the handwritten caption on the home page. It keeps basic Latin
+# letters, digits and punctuation. It also swaps in second shapes for some
+# letters, which makes it look written by hand. All of them would double the
+# file, so it keeps the ones that the caption below uses. Other words still
+# show, with plainer letters, and script/weekly reports them. Then change the
+# words here, and run `script/fonts caveat`.
 set -eu
 
+caption="writing to understand"
+
+only="${1:-}"
 out="$(cd "$(dirname "$0")/.." && pwd)/assets/fonts"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 characters="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20B9,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD"
+caveat_characters="U+0020-007E,U+00A0,U+2013-2014,U+2018-2019,U+201C-201D,U+2026"
 features="calt,ccmp,dnom,frac,kern,liga,locl,mark,mkmk,numr,pnum,rvrn,tnum"
 
-# font SOURCE NAME LIMITS...
-font() {
-  source="$1"; name="$2"; shift 2
-  curl -fsSL -o "$tmp/$name.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/$source"
-  fonttools varLib.instancer -q "$tmp/$name.ttf" "$@" -o "$tmp/$name-cut.ttf"
-  pyftsubset "$tmp/$name-cut.ttf" --unicodes="$characters" --layout-features="$features" --flavor=woff2 --output-file="$out/$name.woff2"
+wanted() {
+  [ -z "$only" ] || [ "$only" = "$1" ]
 }
 
-font "inter/Inter%5Bopsz,wght%5D.ttf" inter opsz=14 wght=400:600
-font "newsreader/Newsreader%5Bopsz,wght%5D.ttf" newsreader wght=400:600
-font "newsreader/Newsreader-Italic%5Bopsz,wght%5D.ttf" newsreader-italic wght=400
+# original SOURCE SHA256 NAME LIMITS...
+# Downloads a font and limits its weights. Stops if Google has changed the file.
+original() {
+  source="$1"; sum="$2"; name="$3"; shift 3
+  curl -fsSL -o "$tmp/$name.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/$source"
+  python3 - "$tmp/$name.ttf" "$sum" <<'PYTHON'
+import hashlib, sys
+found = hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest()
+if found != sys.argv[2]:
+    sys.exit(f"script/fonts: google/fonts has a new version of this font. Look at what changed, then put its checksum in script/fonts: {found}")
+PYTHON
+  fonttools varLib.instancer -q --no-recalc-timestamp "$tmp/$name.ttf" "$@" -o "$tmp/$name-cut.ttf"
+}
+
+# font SOURCE SHA256 NAME LIMITS...
+font() {
+  wanted "$3" || return 0
+  original "$@"
+  pyftsubset "$tmp/$3-cut.ttf" --unicodes="$characters" --layout-features="$features" --flavor=woff2 --output-file="$out/$3.woff2"
+}
+
+font "inter/Inter%5Bopsz,wght%5D.ttf" 29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031 inter opsz=14 wght=400:600
+font "newsreader/Newsreader%5Bopsz,wght%5D.ttf" 8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1 newsreader wght=400:600
+font "newsreader/Newsreader-Italic%5Bopsz,wght%5D.ttf" 796668611f80b64d5adf182fde3b6f29ed83b4e7cbec7b96937e84ac01364792 newsreader-italic wght=400
+
+if wanted caveat; then
+  original "caveat/Caveat%5Bwght%5D.ttf" 0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988 caveat wght=400
+  # The shape of each letter in the caption, such as t.ss02.
+  shapes="$(python3 - "$tmp/caveat-cut.ttf" "$caption" <<'PYTHON'
+import sys
+import uharfbuzz as hb
+font = hb.Font(hb.Face(hb.Blob.from_file_path(sys.argv[1])))
+text = hb.Buffer()
+text.add_str(sys.argv[2])
+text.guess_segment_properties()
+hb.shape(font, text)
+print(",".join(sorted({font.glyph_to_string(glyph.codepoint) for glyph in text.glyph_infos})))
+PYTHON
+)"
+  pyftsubset "$tmp/caveat-cut.ttf" --unicodes="$caveat_characters" --glyphs="$shapes" --no-layout-closure --layout-features="$features" --flavor=woff2 --output-file="$out/caveat.woff2"
+fi

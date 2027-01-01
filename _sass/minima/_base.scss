@@ -48,7 +48,8 @@ body {
   min-height: 100vh;
   flex-direction: column;
 
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color var(--motion-fast) var(--ease),
+              color var(--motion-fast) var(--ease);
 }
 
 ::selection {
@@ -202,13 +203,14 @@ a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
   text-decoration-color: #{"color-mix(in srgb, var(--accent) 35%, transparent)"};
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease),
+              text-decoration-color var(--motion-fast) var(--ease);
 
   &:visited {
     color: var(--accent);
   }
 
-  &:hover {
+  @include hover {
     color: var(--accent-hover);
     text-decoration-color: currentColor;
   }

@@ -2,7 +2,8 @@
 # frozen_string_literal: true
 
 # Finds what goes stale without anyone touching the site: links to other sites
-# that have died, and an About page nobody has updated for half a year.
+# that have died, an About page nobody has updated for half a year, and a font
+# that was cut for an earlier caption.
 #
 #   script/weekly           reads _site (build it first)
 #   script/weekly DIR       reads another build folder
@@ -46,9 +47,11 @@ rescue StandardError => e
 end
 
 pages = Hash.new { |hash, key| hash[key] = [] }
+built = {}
 Dir.glob(File.join(SITE, "**/*.html")).sort.each do |file|
   page = file.delete_prefix(SITE).sub(%r{index\.html\z}, "")
-  Nokogiri::HTML5(File.read(file, encoding: "UTF-8")).css("a[href], img[src]").each do |node|
+  built[page] = Nokogiri::HTML5(File.read(file, encoding: "UTF-8"))
+  built[page].css("a[href], img[src]").each do |node|
     address = (node["href"] || node["src"]).strip.sub(/#.*\z/m, "")
     next unless address.match?(%r{\Ahttps?://}i)
     next if address.match?(%r{\Ahttps?://#{Regexp.escape(OWN_HOST)}(/|\z)}i)
@@ -80,4 +83,21 @@ else
   puts "About was updated #{age} days ago."
 end
 
-exit(dead.empty? && !stale ? 0 : 1)
+# Caveat is cut for one caption: other words still show, but with fewer of the
+# second letter shapes that make it look handwritten. script/fonts has the words.
+uncut = false
+if File.file?(File.join(SITE, "assets/fonts/caveat.woff2"))
+  caption = File.read(File.join(ROOT, "script/fonts"), encoding: "UTF-8")[/^caption="(.+)"$/, 1].to_s
+  styles = File.read(File.join(SITE, "assets/main.css"), encoding: "UTF-8")
+  selectors = styles.scan(/([^{};]+)\{[^{}]*font-family:\s*(?:var\(--font-hand\)|"?Caveat\b)[^{}]*\}/).flatten.map(&:strip) - ["@font-face"]
+  handwritten = built.flat_map do |page, doc|
+    selectors.flat_map { |selector| doc.css(selector).to_a }.uniq.map { |node| [page, node.text.gsub(/[[:space:]]+/, " ").strip] }
+  end
+  other = handwritten.reject { |_, text| text == caption }
+  other.each { |page, text| puts "STALE #{page}\n      says “#{text}” in the handwritten font, which was cut for “#{caption}”. Put the new words in script/fonts and run `script/fonts caveat`" }
+  puts "STALE assets/fonts/caveat.woff2\n      is not used on any page. Remove it, its licence, its @font-face in _fonts.scss, its preload in head.html and its part of script/fonts" if handwritten.empty?
+  uncut = handwritten.empty? || other.any?
+  puts "The handwritten font matches its caption." unless uncut
+end
+
+exit(dead.empty? && !stale && !uncut ? 0 : 1)

@@ -24,3 +24,13 @@
   font-display: swap;
   src: url("fonts/inter.woff2") format("woff2");
 }
+
+// The handwritten caption on the home page. It waits for its font, so that it
+// never shows in another face first.
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("fonts/caveat.woff2") format("woff2");
+}

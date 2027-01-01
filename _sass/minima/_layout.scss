@@ -50,7 +50,7 @@
     color: var(--text);
   }
 
-  &:hover {
+  @include hover {
     color: var(--accent);
   }
 }
@@ -70,9 +70,10 @@
     text-decoration: none;
     padding: 0.4rem 0.6rem;
     border-radius: 6px;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition: color var(--motion-fast) var(--ease),
+                background-color var(--motion-fast) var(--ease);
 
-    &:hover {
+    @include hover {
       color: var(--text);
       background-color: var(--bg-soft);
     }
@@ -116,19 +117,30 @@
   border: 1px solid var(--border-control);
   border-radius: 8px;
   cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease,
-              border-color 0.15s ease;
+  transition: color var(--motion-fast) var(--ease),
+              background-color var(--motion-fast) var(--ease),
+              border-color var(--motion-fast) var(--ease),
+              transform var(--motion-fast) var(--ease-out);
 
-  &:hover {
+  @include hover {
     color: var(--text);
     background-color: var(--bg-soft);
     border-color: var(--text-muted);
+
+    svg {
+      @include movement { transform: rotate(15deg); }
+    }
+  }
+
+  &:active {
+    @include movement { transform: scale(0.96); }
   }
 
   svg {
     width: 18px;
     height: 18px;
     display: block;
+    transition: transform var(--motion-fast) var(--ease-out);
   }
 
   // Show the icon for the theme the button will switch *to*.
@@ -173,11 +185,54 @@
   .portrait {
     width: 132px;
     height: 132px;
-    margin-bottom: $spacing-unit * 0.9;
 
     @include media-query($on-palm) {
       width: 96px;
       height: 96px;
+    }
+  }
+
+  .portrait-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  // The drawing is 168 by 72 units, with its ground line 9.5 units above its lower
+  // edge. The margin puts that line 4px above the lower edge of the portrait.
+  .seedlings {
+    --width: 154px;
+    flex: 0 0 auto;
+    width: var(--width);
+    height: calc(var(--width) * 72 / 168);
+    margin-bottom: calc(4px - var(--width) * 9.5 / 168);
+    color: var(--text-muted);
+
+    // Under 356px it gets smaller, to stay clear of the caption.
+    @include media-query($on-palm) {
+      --width: min(126px, 100vw - 230px);
+    }
+  }
+
+  // Tilted with `rotate`, because the introduction animates `transform`.
+  .portrait-caption {
+    width: fit-content;
+    margin: 0 0 12px 4px;
+    font-family: var(--font-hand);
+    font-size: 25px;
+    line-height: 1.1;
+    color: var(--text-muted);
+    rotate: -3deg;
+    transform-origin: 0 50%;
+
+    @include media-query($on-palm) {
+      font-size: 23px;
+    }
+
+    // Narrow phones: leaves room for the seedlings, in a wider fallback face too.
+    @include media-query(369px) {
+      font-size: 21px;
     }
   }
 
@@ -281,7 +336,7 @@
   color: var(--text);
   text-decoration: none;
 
-  &:hover {
+  @include hover {
     color: var(--accent);
   }
 }
@@ -316,19 +371,31 @@
 }
 
 .writing-link {
+  position: relative;
   min-width: 0;
   overflow-wrap: break-word;
   font-size: 1.05rem;
   color: var(--text);
-  text-decoration: none;
+  text-decoration-color: transparent; // Always drawn, so that it can fade in.
   flex: 1 1 auto;
   text-wrap: pretty;
+  transition: color var(--motion-fast) var(--ease),
+              text-decoration-color var(--motion-fast) var(--ease),
+              transform var(--motion-fast) var(--ease-out);
 
-  &:hover {
+  @include hover {
     color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+    text-decoration-color: currentColor;
+
+    @include movement { transform: translateX(2px); }
+
+    // Covers the 2px the title leaves behind. Without it, a pointer resting on
+    // the left edge would lose the title and make it shake.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 100% 0 -2px;
+    }
   }
 }
 
@@ -382,11 +449,17 @@
 
   &::before {
     content: "\2190";
+    display: inline-block;
     margin-right: 0.4em;
+    transition: transform var(--motion-fast) var(--ease-out);
   }
 
-  &:hover {
+  @include hover {
     color: var(--accent);
+
+    &::before {
+      @include movement { transform: translateX(-3px); }
+    }
   }
 }
 
@@ -406,7 +479,7 @@
     color: var(--text-muted);
     text-decoration-color: var(--border-strong);
 
-    &:hover {
+    @include hover {
       color: var(--accent);
     }
   }
