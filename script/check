@@ -426,6 +426,7 @@ def plain_date?(value)
 end
 
 studies = {} # the file of a study => its address
+scheduled = [] # the names of studies that have no page yet, on purpose
 orders = Hash.new { |hash, key| hash[key] = [] }
 
 Dir.glob(File.join(ROOT, "_case_studies/**/*")).select { |path| File.file?(path) }.sort.each do |file|
@@ -471,7 +472,11 @@ Dir.glob(File.join(ROOT, "_case_studies/**/*")).select { |path| File.file?(path)
   page = built[address]
   if page.nil?
     # A study dated in the future has no page yet.
-    fail!("study", path, "has no page at #{address}", "page") unless front["published"] == false || (date && date > Date.today)
+    if front["published"] == false || (date && date > Date.today)
+      scheduled << File.basename(name, ".*")
+    else
+      fail!("study", path, "has no page at #{address}", "page")
+    end
     next
   end
   studies[path] = address
@@ -507,6 +512,7 @@ end
 
 data_files = Dir.glob(File.join(ROOT, "_data/case_studies/**/*")).select { |path| File.file?(path) }.sort
 employer_word = /\b#{Regexp.escape(employer)}\b/i
+shown = {} # the name of a study => the pictures on its page
 
 studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, address|
   # Read again, because the checks above took the scripts out of <main>.
@@ -521,7 +527,7 @@ studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, 
     fail!("study", path, "its page says “#{found.first[0, 80]}”#{more}: #{advice}", rule)
   end
 
-  weight = 0
+  heaviest = {} # the largest file of each picture, counted once => its size
   screens = page.css(SCREEN)
   screens.each.with_index(1) do |screen, number|
     caption = screen.element_children.last
@@ -553,9 +559,18 @@ studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, 
 
       fail!("study", path, "screen #{number} names #{address}, which is not a WebP file in #{PICTURES}", "screen-#{number}-#{address}")
     end
-    weight += used.values.compact.map { |target| File.join(SITE, target) }.select { |file| File.file?(file) }.map { |file| File.size(file) }.max.to_i
+    (shown[File.basename(path, ".*")] ||= []).concat(used.values.compact)
+
+    # One screen can show two pictures. A <picture> shows one of its files.
+    screen.css("img").each do |image|
+      nodes = image.parent.name == "picture" ? image.parent.css("img, source") : [image]
+      files = nodes.flat_map { |node| [node["src"], *srcset(node)] }.compact.filter_map { |address| used[address] }.map { |target| File.join(SITE, target) }
+      largest = files.select { |file| File.file?(file) }.max_by { |file| File.size(file) }
+      heaviest[largest] = File.size(largest) if largest
+    end
   end
-  fail!("study", path, "its pictures add up to #{weight / 1024} KB, counting the largest of each screen, needs #{PAGE_BUDGET} KB or less", "weight") if weight > PAGE_BUDGET * 1024
+  weight = heaviest.values.sum
+  fail!("study", path, "its pictures add up to #{weight / 1024} KB, counting the largest file of each, needs #{PAGE_BUDGET} KB or less", "weight") if weight > PAGE_BUDGET * 1024
 
   # A screenshot outside a screen would pass by the rules above.
   page.css("main img, main source").each do |node|
@@ -610,6 +625,12 @@ Dir.glob(File.join(SITE, PICTURES, "**/*"), File::FNM_DOTMATCH).select { |file| 
     fail!("picture", path, "is #{picture[:width]} pixels wide, but its name says #{needed}", "width") if needed && picture[:width] != needed
     hidden = picture[:parts].uniq - WEBP_PARTS
     fail!("picture", path, "holds hidden data (#{hidden.map(&:strip).join(', ')}). Make it again with script/screenshots", "hidden") if hidden.any?
+  end
+
+  # The pictures of a scheduled study wait for its page.
+  study = path.delete_prefix(PICTURES.delete_prefix("/"))[%r{\A([^/]+)/}, 1]
+  unless scheduled.include?(study) || shown[study]&.include?("/#{path}")
+    fail!("picture", path, "is not shown on the page of its study, but would still be live at its own address. Delete it, or show it", "unused")
   end
 
   if approved[path].nil?

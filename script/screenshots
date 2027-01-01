@@ -4,16 +4,20 @@
   script/screenshots FOLDER STUDY
 
 FOLDER holds the PNG originals, and must be outside this repository, which is
-public. STUDY is the study's file name without `.md`. For each view:
+public. STUDY is the study's file name without `.md`. Each original is named
+after a view, which is an entry under `shots` in _data/case_studies/STUDY.yml:
 
   summary.png        a desktop screenshot, at least 2080 pixels wide
   summary-phone.png  a phone screenshot, at least 720 pixels wide
+
+Any other PNG in FOLDER stops the script before it writes anything.
 
 It writes WebP files to images/case-studies/STUDY, without any hidden data such
 as the time, the program or a colour profile, and prints their sizes.
 
 Needs Python with this version, for the same bytes on every run:
   pip install pillow==13.0.0
+It reads the data file with Ruby, which the site needs anyway.
 
 Show a screenshot to Dinesh before you commit it: a public repository keeps
 every picture in its history. Only then add its line to test/pictures.txt.
@@ -21,7 +25,9 @@ every picture in its history. Only then add its line to test/pictures.txt.
 
 import hashlib
 import io
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -63,6 +69,25 @@ def webp(image, budget):
     return data
 
 
+def wanted(study):
+    """The names of the originals that the study's data file asks for."""
+    data = ROOT / "_data" / "case_studies" / f"{study}.yml"
+    if not data.is_file():
+        sys.exit(f"script/screenshots: there is no {data.relative_to(ROOT)}, which names the views.")
+    code = "puts JSON.generate((YAML.safe_load(File.read(ARGV[0], encoding: 'UTF-8')) || {})['shots'] || {})"
+    try:
+        run = subprocess.run(["ruby", "-rjson", "-ryaml", "-e", code, str(data)], capture_output=True, text=True)
+    except FileNotFoundError:
+        sys.exit("script/screenshots: Ruby is not installed. The site needs it too.")
+    if run.returncode:
+        sys.exit(f"script/screenshots: {data.relative_to(ROOT)} cannot be read.\n{run.stderr.strip()}")
+    names = set()
+    for view, shot in json.loads(run.stdout).items():
+        names |= {view} if "desktop" in shot else set()
+        names |= {f"{view}-phone"} if "phone" in shot else set()
+    return names
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -74,6 +99,14 @@ def main():
     originals = sorted(folder.glob("*.png"))
     if not originals:
         sys.exit(f"script/screenshots: there are no PNG files in {folder}.")
+
+    names = wanted(study)
+    strangers = [path.name for path in originals if path.stem not in names]
+    if strangers:
+        sys.exit(
+            f"script/screenshots: nothing was written, because the study does not ask for {', '.join(strangers)}.\n"
+            f"Its data file asks for: {', '.join(sorted(f'{name}.png' for name in names)) or 'no pictures'}."
+        )
 
     # Look at every original first, so that a bad one leaves nothing half done.
     jobs = []
