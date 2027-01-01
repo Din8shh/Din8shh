@@ -5,7 +5,12 @@ redirect_from: /people_i_follow/
 description: Dinesh Yadav works at UPL on services for farmers, writes about agritech, agri inputs and AI, and uses AI every day. Read the latest articles.
 ---
 
-![Illustrated portrait of Dinesh Yadav, with one side of the face fading into a pale background.]({{ "/images/dinesh.jpg" | relative_url }}){: .portrait width="400" height="400"}
+<div class="portrait-row">
+<img class="portrait" src="{{ "/images/dinesh.jpg" | relative_url }}" alt="Illustrated portrait of Dinesh Yadav, with one side of the face fading into a pale background." width="400" height="400">
+{% include seedlings.html %}
+</div>
+
+<p class="portrait-caption">writing to understand</p>
 
 # Hi, I’m Dinesh 👋
 

@@ -185,11 +185,49 @@
   .portrait {
     width: 132px;
     height: 132px;
-    margin-bottom: $spacing-unit * 0.9;
 
     @include media-query($on-palm) {
       width: 96px;
       height: 96px;
+    }
+  }
+
+  .portrait-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  // The ground line is 9.5 of the drawing's 72 units above its lower edge. The
+  // margin puts that line 4px above the lower edge of the portrait.
+  .seedlings {
+    --height: 66px;
+    flex: 0 0 auto;
+    width: 154px;
+    height: var(--height);
+    margin-bottom: calc(4px - var(--height) * 9.5 / 72);
+    color: var(--text-muted);
+
+    @include media-query($on-palm) {
+      --height: 54px;
+      width: 126px;
+    }
+  }
+
+  // Tilted with `rotate`, because the introduction animates `transform`.
+  .portrait-caption {
+    width: fit-content;
+    margin: 0 0 12px 4px;
+    font-family: var(--font-hand);
+    font-size: 25px;
+    line-height: 1.1;
+    color: var(--text-muted);
+    rotate: -3deg;
+    transform-origin: 0 50%;
+
+    @include media-query($on-palm) {
+      font-size: 23px;
     }
   }
 
