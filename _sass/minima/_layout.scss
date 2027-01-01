@@ -209,9 +209,9 @@
     margin-bottom: calc(4px - var(--width) * 9.5 / 168);
     color: var(--text-muted);
 
-    // Under 342px it gets smaller, to stay clear of the caption.
+    // Under 356px it gets smaller, to stay clear of the caption.
     @include media-query($on-palm) {
-      --width: min(126px, 100vw - 216px);
+      --width: min(126px, 100vw - 230px);
     }
   }
 
@@ -228,6 +228,11 @@
 
     @include media-query($on-palm) {
       font-size: 23px;
+    }
+
+    // Narrow phones: leaves room for the seedlings, in a wider fallback face too.
+    @include media-query(369px) {
+      font-size: 21px;
     }
   }
 
