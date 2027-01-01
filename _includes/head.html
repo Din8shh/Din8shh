@@ -40,6 +40,20 @@
         document.documentElement.setAttribute('data-theme', 'light');
       }
     })();
+    {%- if page.url == "/" %}
+
+    // Plays the introduction's fade-up once per tab, for visitors from outside.
+    // The animation is in the stylesheet, under .intro-play. Without the class,
+    // the page shows at once.
+    try {
+      if (!sessionStorage.getItem('intro-seen')) {
+        sessionStorage.setItem('intro-seen', '1');
+        if (document.referrer.indexOf(location.origin + '/') !== 0) {
+          document.documentElement.classList.add('intro-play');
+        }
+      }
+    } catch (e) {}
+    {%- endif %}
   </script>
 
   {%- comment -%}
