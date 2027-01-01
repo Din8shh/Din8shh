@@ -1,0 +1,13 @@
+{%- comment -%}
+  The numbered lines under a picture, and its caption. shot.html and levels.html
+  use it. The numbers match the markers because both follow the same order.
+
+  With `wide`, for a laptop picture, a note that has no `phone` position is left
+  out on phones, as its marker is. Put such notes last, or the numbers part ways.
+{%- endcomment -%}
+<ol class="screen-notes" role="list">
+  {%- for note in include.notes %}
+  <li{% if include.wide and note.phone == nil %} class="not-on-phone"{% endif %}><span>{{ note.text | escape }}</span></li>
+  {%- endfor %}
+</ol>
+<figcaption>{{ include.caption | escape }}</figcaption>

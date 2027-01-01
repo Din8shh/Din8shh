@@ -24,6 +24,9 @@
   {%- endif %}
 
   <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
+  {%- if page.layout == "case-study" or page.layout == "case-studies" %}
+  <link rel="stylesheet" href="{{ "/assets/case-studies.css" | relative_url }}">
+  {%- endif %}
 
   {%- feed_meta -%}
 

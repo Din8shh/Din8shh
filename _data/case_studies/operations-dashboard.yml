@@ -1,0 +1,158 @@
+# Words, sizes and marker positions of the pictures in this case study.
+# The places are real. The numbers, people and shops are made up. The words quote
+# the pictures, so a new picture means checking its words again.
+# Notes appear in this order, numbered from 1.
+#
+# A note's `desktop` and `phone` say where its marker sits on that picture:
+# [from the left, from the top], in per cent. A note without `phone` is left out
+# on phones, so such notes come last.
+
+shots:
+  daily:
+    alt: Screenshot of the dashboard’s first page with sample data. A large figure gives the acres sprayed yesterday above a bar chart of the season so far, and a panel shows how many spray units worked.
+    caption: 'Screenshot with sample data. The first page: 10,545 acres sprayed, and 857 of the 960 spray units worked.'
+    desktop: [1040, 565]
+    phone: [360, 589]
+    notes:
+    - text: Yesterday’s acres come first.
+      desktop: [2.5, 41.8]
+      phone: [3.4, 24.6]
+    - text: The season so far, day by day.
+      desktop: [2.5, 80]
+      phone: [3.4, 59.5]
+    - text: How many spray units worked yesterday.
+      desktop: [58.7, 41.8]
+      phone: [3.4, 80.6]
+
+  map:
+    alt: Screenshot of the dashboard’s heat map of territories in Haryana and Punjab, with sample data. Territories are shaded by the acres sprayed yesterday, and Kaithal is much paler than the rest.
+    caption: Screenshot with sample data. Every number is made up, and Kaithal is pale only as an example. Here 22 of its 80 spray units ran, while the territories around it ran almost all of theirs.
+    desktop: [1040, 806]
+    phone: [360, 545]
+    notes:
+    - text: 'Kaithal: only 22 of 80 units ran.'
+      desktop: [33.9, 78.1]
+      phone: [64.8, 54.6]
+    - text: The neighbours ran almost all of theirs.
+      desktop: [41.9, 80.4]
+      phone: [84.4, 51.9]
+    - text: Kaithal is last in the table too.
+      desktop: [49.8, 95.3]
+
+  focus:
+    alt: Screenshot of the Where to focus page with sample data. One line estimates the acres a day that stopped spray units could bring back, split into units to put to use, units that need an operator and units that need fixing. Fixing is the largest of the three.
+    caption: Screenshot with sample data. The page estimates that the 103 stopped units could bring back 866 acres a day, and more than half of that needs repairs.
+    desktop: [1040, 469]
+    phone: [360, 648]
+    notes:
+    - text: What the stopped units could bring back.
+      desktop: [2.5, 54.2]
+      phone: [3.4, 22.4]
+    - text: 'Three jobs: put to use, staff, fix.'
+      desktop: [4.5, 76.8]
+      phone: [7.3, 54.9]
+    - text: Fixing brings back the most acres.
+      desktop: [49.9, 76.8]
+      phone: [7.3, 83.3]
+
+  reasons:
+    alt: Screenshot of a list of the spray units in Kaithal that did not run yesterday, with sample data. Each entry gives the unit, the reason it stopped, where it is placed and its operator. Maintenance is the most common reason.
+    caption: Screenshot with sample data. The 58 spray units in Kaithal that did not run, each with its reason. Most are under maintenance.
+    desktop: [1040, 770]
+    phone: [360, 780]
+    notes:
+    - text: 34 of the 58 are under maintenance.
+      desktop: [18.2, 49.9]
+      phone: [35.4, 51.2]
+    - text: The reason, and for how many days.
+      desktop: [12.4, 62.3]
+      phone: [52.7, 67.2]
+    - text: Open a unit to see everything about it.
+      desktop: [2.9, 74]
+      phone: [31.5, 85.2]
+
+  unit:
+    alt: Screenshot of the page for one spray unit on a phone, with sample data. It shows that the unit has been under maintenance for four days, the day it last sprayed, and buttons to call the operator and the cluster incharge.
+    caption: Screenshot with sample data. One unit in Kaithal on a phone, four days under maintenance, with buttons to call the people who can sort it out.
+    phone: [360, 780]
+    notes:
+    - text: Why it stopped, and for how long.
+      phone: [6.7, 11]
+    - text: Call the operator or the cluster incharge here.
+      phone: [48, 20]
+    - text: The day it last sprayed.
+      phone: [67.4, 27.3]
+
+  simulator:
+    hide_on_phone: true
+    alt: Screenshot of the simulator with sample data. Two sliders set how many spray units run each day and how many acres each one does. The result says that the season ends 28 acres a unit short of the target.
+    caption: Screenshot with sample data. The target in this example is last season’s average, 580 acres a unit. At the pace of the last seven days, the season ends at 552.
+    desktop: [1040, 741]
+    phone: [360, 623]
+    notes:
+    - text: Try how many units run.
+      desktop: [2.5, 33.4]
+    - text: Try how many acres each one does.
+      desktop: [2.5, 48]
+    - text: At this pace the season ends short.
+      desktop: [4.5, 64.4]
+
+  plan:
+    stack: true
+    first:
+      picture: simulator
+      label: At this pace
+      alt: Screenshot of the simulator on a phone, with sample data. At the pace of the last seven days, the season ends 28 acres a unit short of the target.
+    label: After trying a plan
+    alt: Screenshot of the simulator on a phone, with sample data. With more spray units running and about one acre more from each, the season reaches the target on 31 December.
+    caption: 'Screenshot with sample data. The same page before and after moving the two sliders: 915 units running with 12.6 acres a day from each reaches the target.'
+    phone: [360, 623]
+    notes:
+    - text: 57 more units running a day.
+      phone: [4, 19.9]
+    - text: One more acre a day from each.
+      phone: [4, 41.3]
+    - text: Now the season reaches the target.
+      phone: [7.2, 77.1]
+
+  team:
+    first:
+      picture: daily
+      label: Haryana and Punjab
+      alt: 'Screenshot of the dashboard’s first page on a phone for Haryana and Punjab, with sample data: 857 of 960 spray units worked.'
+    label: Haryana
+    alt: 'Screenshot of the same page narrowed to Haryana, with sample data: 393 of 472 spray units worked.'
+    caption: Screenshot with sample data. The same page for both states, and narrowed to Haryana, where Kaithal is a bigger part of the total.
+    phone: [360, 589]
+    notes:
+    - text: Narrowed to one state.
+      phone: [3.4, 14.2]
+    - text: 83% here, 89% for both states.
+      phone: [3.4, 80.8]
+
+  why:
+    alt: Screenshot of a panel on a phone with sample data. It splits the 103 spray units that did not run into maintenance, no operator, no signal for two days or more, and other, and splits maintenance by the number of days.
+    caption: Screenshot with sample data. What began as one count of idle units now shows the reasons, and how long the repairs have taken.
+    phone: [360, 553]
+    notes:
+    - text: It started as this one number.
+      phone: [13.3, 20.3]
+    - text: This group came out of “other”.
+      phone: [58.5, 84.3]
+    - text: Then the days in repair.
+      phone: [58.5, 60.3]
+
+# The first entry of `list` is the top level.
+levels:
+  title: Who sees what
+  tag: Sample data
+  caption: Drawn with sample data. One tool, and the PIN decides what opens.
+  list:
+  - name: Parent PIN
+    text: 'Parent PIN: sees every state and team.'
+  - name: Leadership
+    text: 'Leadership: sees the overall picture.'
+  - name: State team
+    text: 'State team: sees only its own state.'
+  - name: Field technician
+    text: 'Field technician: sees only the cases assigned to them.'

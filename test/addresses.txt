@@ -31,3 +31,6 @@
 /people_i_follow/  forwards  /
 /uses_this/  forwards  /about/
 /what_im_doin_now/  forwards  /about/
+
+/case-studies/  opens
+/case-studies/operations-dashboard/  opens

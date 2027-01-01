@@ -1,0 +1,38 @@
+{%- comment -%}
+  A screenshot with numbered markers, its notes and its caption.
+
+  {% raw %}{% include case-study/shot.html name="summary" %}{% endraw %}
+
+  Words, sizes and marker positions come from `shots` in the study's data file,
+  _data/case_studies/<study>.yml. The pictures are
+  /images/case-studies/<study>/<name>-1040.webp, -2080.webp and -phone-720.webp.
+
+  A shot with `desktop` sizes is shown wide. If it has `phone` sizes too, phones
+  get that picture instead. A shot with only `phone` sizes is shown small, with
+  its notes beside it. Each note gives its marker as [left, top] in per cent, as
+  `desktop` and `phone`. A note without `phone` shows on the wide picture only.
+
+  With `hide_on_phone: true` a wide shot is left out on phones, for a picture
+  whose phone version follows in a pair.
+{%- endcomment -%}
+{%- assign shot = site.data.case_studies[page.slug].shots[include.name] -%}
+{%- capture base %}/images/case-studies/{{ page.slug }}/{{ include.name }}{% endcapture -%}
+{%- capture phone_file %}{{ base }}-phone-720.webp{% endcapture -%}
+<figure class="shot {% if shot.desktop %}shot--wide{% if shot.phone %} has-phone{% endif %}{% if shot.hide_on_phone %} not-on-phone{% endif %}{% else %}shot--phone{% endif %} sample-screen">
+  <div class="shot-frame">
+    {%- if shot.desktop %}
+    {%- capture small_file %}{{ base }}-1040.webp{% endcapture -%}
+    {%- capture large_file %}{{ base }}-2080.webp{% endcapture %}
+    <picture>
+      {%- if shot.phone %}
+      <source media="(max-width: 600px)" srcset="{{ phone_file | relative_url }}" width="{{ shot.phone[0] }}" height="{{ shot.phone[1] }}">
+      {%- endif %}
+      <img src="{{ small_file | relative_url }}" srcset="{{ small_file | relative_url }} 1040w, {{ large_file | relative_url }} 2080w" sizes="(min-width: 1100px) 1040px, (min-width: 736px) 688px, 100vw" width="{{ shot.desktop[0] }}" height="{{ shot.desktop[1] }}" alt="{{ shot.alt | escape }}" loading="lazy" decoding="async">
+    </picture>
+    {%- else %}
+    <img src="{{ phone_file | relative_url }}" width="{{ shot.phone[0] }}" height="{{ shot.phone[1] }}" alt="{{ shot.alt | escape }}" loading="lazy" decoding="async">
+    {%- endif %}
+    {% include case-study/marks.html notes=shot.notes %}
+  </div>
+  {% include case-study/notes.html notes=shot.notes caption=shot.caption wide=shot.desktop %}
+</figure>

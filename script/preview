@@ -58,6 +58,13 @@ OUT.glob("**/*.html").each do |file|
       node[attribute] = relative(node[attribute], file)
     end
   end
+  # A srcset holds several files, each with its size: "a.webp 1040w, b.webp 2080w".
+  doc.css("img[srcset], source[srcset]").each do |node|
+    node["srcset"] = node["srcset"].split(/,\s+/).map do |part|
+      address, size = part.strip.split(/\s+/, 2)
+      [relative(address, file), size].compact.join(" ")
+    end.join(", ")
+  end
   file.write(doc.to_html)
 end
 

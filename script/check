@@ -12,6 +12,7 @@
 
 require "bundler/setup"
 require "date"
+require "digest"
 require "html-proofer"
 require "nokogiri"
 require "uri"
@@ -21,6 +22,7 @@ ROOT = File.expand_path("..", __dir__)
 SITE = File.expand_path(ARGV[0] || "_site", Dir.pwd)
 KNOWN_FILE = File.join(ROOT, "script/known-failures.txt")
 ADDRESSES_FILE = File.join(ROOT, "test/addresses.txt")
+PICTURES_FILE = File.join(ROOT, "test/pictures.txt")
 LIVE = "https://din8sh.com"
 
 MIN_TEXT = 150
@@ -66,6 +68,11 @@ def internal(link, from)
   uri.to_s.start_with?("#{LIVE}/") ? URI::DEFAULT_PARSER.unescape(uri.path) : nil
 rescue URI::Error
   nil # html-proofer reports links that cannot be read.
+end
+
+# The addresses in a srcset, which lists sizes: "a-1040.webp 1040w, a-2080.webp 2080w".
+def srcset(node)
+  node["srcset"].to_s.split(/,\s+|,\z/).map { |part| part.strip.split(/\s+/).first }.compact
 end
 
 # --- Links, images and scripts, through html-proofer ------------------------
@@ -147,6 +154,7 @@ built.each do |url, doc|
   fail!("analytics", url, "loads analytics #{tags} times and starts it #{configs} times, needs #{analytics} of each in a #{ENV.fetch('JEKYLL_ENV', 'development')} build") unless [tags, configs] == [analytics, analytics]
 
   loads = doc.css('script[src], img[src], link[href]:not([rel="canonical"]):not([rel="alternate"])').filter_map { |node| node["src"] || node["href"] }
+  loads += doc.css("img[srcset], source[srcset]").flat_map { |node| srcset(node) }
   loads.map { |address| address[%r{\A(?:https?:)?//([^/]+)}, 1] }.compact.uniq.each do |host|
     next if [URI(LIVE).host, "www.googletagmanager.com"].include?(host)
 
@@ -289,6 +297,7 @@ if File.exist?(sitemap)
   Nokogiri::XML(File.read(sitemap, encoding: "UTF-8")).remove_namespaces!.xpath("//url/loc").each do |loc|
     address = internal(loc.text, "/")
     fail!("sitemap", address, "is a forwarding page, so it does not belong in the sitemap") if forwards.key?(address)
+    fail!("sitemap", address, "is in the sitemap, but there is no such page") unless built.key?(address)
   end
 end
 
@@ -343,6 +352,309 @@ Dir.glob(File.join(ROOT, "_posts/**/*")).select { |path| File.file?(path) }.sort
   type = page.at_css('meta[property="og:type"]')&.[]("content")
   fail!("post", path, "its page has og:type “#{type}”, needs “article”", "og:type") unless type == "article"
   fail!("post", path, "its page has no published date", "published") if page.at_css('meta[property="article:published_time"]').nil?
+end
+
+# --- Case studies -----------------------------------------------------------
+
+# Each file in _case_studies is one study. These pages are found by their files
+# and layouts, so a new study is covered without a change here.
+STUDY_FILE = /\A[a-z0-9]+(-[a-z0-9]+)*\.md\z/
+STUDY_STATUS = ["In use", "In progress", "Retired"].freeze
+STUDY_STYLES = "/assets/case-studies.css"
+SCREEN = "figure.sample-screen"
+SCREEN_CAPTIONS = ["Screenshot with sample data", "Drawn with sample data"].freeze
+# A screen is a picture, or is drawn with text. Only details and summary may react.
+SCREEN_BANNED = "a, form, input, button, select, textarea, iframe, script, h1, h2, image, video, object, embed"
+# Screenshots. Width in pixels => largest size in KB, as in script/screenshots.
+PICTURES = "/images/case-studies/"
+PICTURE_NAME = /(?:\A|-)(?:phone-(720)|(1040)|(2080))\.webp\z/
+PICTURE_BUDGETS = { 720 => 70, 1040 => 90, 2080 => 180 }.freeze
+# What the pictures of a page may add up to, in KB, on each kind of screen.
+PAGE_BUDGETS = { "phone" => 600, "laptop" => 1200 }.freeze
+# The one picture allowed outside a screen: Dinesh, in the author note.
+PORTRAIT = "/images/dinesh.jpg"
+# The parts of a WebP file that hold the picture. All others hold hidden data.
+WEBP_PARTS = ["VP8X", "VP8 ", "VP8L", "ALPH"].freeze
+# What the words on these pages must not contain. Each text is read by itself,
+# because table cells side by side would join into one long number.
+STUDY_WORDS = {
+  "machine" => [/\bmachines\b|\bmachine\b(?![[:space:]-]+learning\b)/i, "say “farm mechanisation” or name the thing"],
+  "placeholder" => [/placeholder/i, "put the approved words there"],
+  "draft" => [/\[(?:GAP|CONFIRM|TYPICAL)\b/i, "that is a mark from a draft"],
+  "phone" => [/\+[[:space:]]?91|\d(?:[[:space:]-]*\d){9,}/, "phone numbers don't belong on these pages"],
+  "email" => [/[^[:space:]@]+@[^[:space:]@]+\.[a-z]{2,}/i, "email addresses don't belong on these pages"],
+  "rupees" => [/₹|\b(?:Rs|INR)(?![a-z])/i, "amounts of money don't belong on these pages"]
+}.freeze
+
+def front_matter(file)
+  YAML.safe_load(File.read(file, encoding: "UTF-8")[/\A---\s*\n(.*?)\n---\s*$/m, 1].to_s, permitted_classes: [Date, Time]) || {}
+end
+
+# Everything a reader or a screen reader gets from a part of a page, in pieces.
+def texts(node)
+  words = node.xpath(".//text()[not(ancestor::script or ancestor::style)]").map(&:text)
+  words += [node, *node.css("*")].flat_map { |part| %w[aria-label alt title].map { |name| part[name] } }
+  words += node.css('a[href^="mailto:"], a[href^="tel:"]').map { |link| link["href"] }
+  words.map { |text| squish(text) }.reject(&:empty?)
+end
+
+# The width of a WebP file and the names of its parts, or nil for another file.
+def webp(data)
+  return unless data[0, 4] == "RIFF" && data[8, 4] == "WEBP"
+
+  width = nil
+  parts = []
+  at = 12
+  while at + 8 <= data.bytesize
+    name = data[at, 4]
+    size = data[at + 4, 4].unpack1("V")
+    body = data[at + 8, 10].to_s
+    parts << name.inspect.delete('"')
+    case name
+    when "VP8 " then width ||= body[6, 2].to_s.unpack1("v").to_i & 0x3fff
+    when "VP8L" then width ||= (body[1, 4].to_s.unpack1("V").to_i & 0x3fff) + 1
+    end
+    at += 8 + size + (size & 1)
+  end
+  # Something that does not fit in a part is hidden data too.
+  parts << "the end of the file" unless at == data.bytesize && data[4, 4].unpack1("V") + 8 == data.bytesize
+  { width: width, parts: parts }
+end
+
+# A date with a time is not a plain date, and could fall on another day.
+def plain_date?(value)
+  value.instance_of?(Date)
+end
+
+studies = {} # the file of a study => its address
+scheduled = [] # the names of studies that have no page yet, on purpose
+orders = Hash.new { |hash, key| hash[key] = [] }
+
+Dir.glob(File.join(ROOT, "_case_studies/**/*")).select { |path| File.file?(path) }.sort.each do |file|
+  path = file.delete_prefix("#{ROOT}/")
+  name = path.delete_prefix("_case_studies/")
+  fail!("study", path, "file name must be words-with-hyphens.md, in lower case and not in a folder", "name") unless name.match?(STUDY_FILE)
+
+  begin
+    front = front_matter(file)
+  rescue Psych::Exception => e
+    fail!("study", path, "front matter cannot be read: #{e.message}", "front-matter")
+    next
+  end
+
+  %w[title description summary date role period built_with status order].each do |field|
+    fail!("study", path, "field `#{field}` is missing", field) if squish(front[field]).empty?
+  end
+  tools = front["built_with"]
+  unless tools.nil? || (tools.is_a?(Array) && tools.any? && tools.none? { |tool| squish(tool).empty? })
+    fail!("study", path, "field `built_with` must be a list with at least one entry", "built_with")
+  end
+  unless front["status"].nil? || STUDY_STATUS.include?(front["status"])
+    fail!("study", path, "field `status` is “#{front['status']}”, needs one of: #{STUDY_STATUS.join(', ')}", "status")
+  end
+  if front["order"].is_a?(Integer)
+    orders[front["order"]] << path
+  elsif front.key?("order")
+    fail!("study", path, "field `order` is “#{front['order']}”, needs a whole number", "order")
+  end
+  %w[date updated].each do |field|
+    next if front[field].nil? || plain_date?(front[field])
+
+    fail!("study", path, "field `#{field}` is “#{front[field]}”, needs a plain date such as 2027-01-05", field)
+  end
+  date = front["date"] if plain_date?(front["date"])
+  if date && plain_date?(front["updated"]) && front["updated"] < date
+    fail!("study", path, "field `updated` is #{front['updated']}, which is before `date`, #{date}", "updated")
+  end
+
+  # Jekyll makes the address of a badly formed name this way too.
+  slug = File.basename(name, ".*").downcase.gsub(/[^a-z0-9]+/, "-")
+  address = front["permalink"] || "/case-studies/#{slug}/"
+  page = built[address]
+  if page.nil?
+    # A study dated in the future has no page yet.
+    if front["published"] == false || (date && date > Date.today)
+      scheduled << File.basename(name, ".*")
+    else
+      fail!("study", path, "has no page at #{address}", "page")
+    end
+    next
+  end
+  studies[path] = address
+
+  # Without a date, the plugin gives the page the time of each build.
+  time = page.at_css('meta[property="article:published_time"]')&.[]("content").to_s
+  fail!("study", path, "its page says it was published on “#{time[0, 10]}”, but field `date` is #{date}", "published") if date && time[0, 10] != date.to_s
+end
+
+orders.each do |order, paths|
+  next if paths.one?
+
+  paths.each { |path| fail!("study", path, "field `order` is #{order}, as in #{(paths - [path]).join(' and ')}", "order") }
+end
+
+lists = Dir.glob(File.join(ROOT, "*.{markdown,md,html}")).sort.filter_map do |file|
+  front = front_matter(file)
+  [File.basename(file), front["permalink"].to_s] if front["layout"] == "case-studies"
+rescue Psych::Exception
+  nil
+end.to_h
+fail!("study", "/case-studies/", "has no page with the layout case-studies, so nothing lists the studies", "list") if lists.empty? && studies.any?
+
+lists.each do |path, address|
+  next fail!("study", path, "has no page at “#{address}”", "page") unless built.key?(address)
+
+  links = built[address].css("main a[href]").filter_map { |link| internal(link["href"], address) }
+  studies.each do |study, target|
+    count = links.count(target)
+    fail!("study", path, "links to #{study} #{count} times, needs exactly one", study) unless count == 1
+  end
+end
+
+data_files = Dir.glob(File.join(ROOT, "_data/case_studies/**/*")).select { |path| File.file?(path) }.sort
+employer_word = /\b#{Regexp.escape(employer)}\b/i
+shown = {} # the name of a study => the pictures on its page
+
+studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, address|
+  # Read again, because the checks above took the scripts out of <main>.
+  page = html(File.join(SITE, address, "index.html"))
+
+  words = texts(page.at_css("body")) + [page.at_css("head title")&.text, page.at_css('head meta[name="description"]')&.[]("content")].compact
+  STUDY_WORDS.each do |rule, (pattern, advice)|
+    found = words.grep(pattern)
+    next if found.empty?
+
+    more = found.length > 1 ? " and #{found.length - 1} more" : ""
+    fail!("study", path, "its page says “#{found.first[0, 80]}”#{more}: #{advice}", rule)
+  end
+
+  weights = { "phone" => {}, "laptop" => {} } # each file once => its size
+  screens = page.css(SCREEN)
+  screens.each.with_index(1) do |screen, number|
+    caption = screen.element_children.last
+    if caption&.name != "figcaption"
+      fail!("study", path, "screen #{number} does not end with a figcaption", "screen-#{number}-caption")
+    elsif !squish(caption.text).start_with?(*SCREEN_CAPTIONS)
+      fail!("study", path, "screen #{number} has the caption “#{squish(caption.text)[0, 60]}”, which must start with “#{SCREEN_CAPTIONS.join('” or “')}”", "screen-#{number}-caption")
+    end
+
+    banned = screen.css(SCREEN_BANNED).map(&:name).uniq
+    fail!("study", path, "screen #{number} contains #{banned.map { |name| "<#{name}>" }.join(', ')}. Only details and summary may react, and headings belong in the text", "screen-#{number}-inside") if banned.any?
+
+    fail!("study", path, "screen #{number} names #{employer}", "screen-#{number}-employer") if texts(screen).any?(employer_word)
+
+    fail!("study", path, "screen #{number} is inside a link", "screen-#{number}-link") if screen.ancestors("a").any?
+    screen.css("img").each do |image|
+      missing = %w[alt width height].select { |name| squish(image[name]).empty? }
+      missing << 'loading="lazy"' unless image["loading"] == "lazy"
+      fail!("study", path, "screen #{number} has a picture without #{missing.join(', ')}", "screen-#{number}-picture") if missing.any?
+    end
+    used = screen.css("img, source").flat_map do |node|
+      named = [node["src"], *srcset(node)].compact
+      fail!("study", path, "screen #{number} has an <#{node.name}> that names no file", "screen-#{number}-empty") if named.empty?
+      named
+    end
+    used = used.uniq.to_h { |address| [address, internal(address, "/case-studies/")] }
+    used.each do |address, target|
+      next if target&.start_with?(PICTURES) && target.end_with?(".webp") && File.file?(File.join(SITE, target))
+
+      fail!("study", path, "screen #{number} names #{address}, which is not a WebP file in #{PICTURES}", "screen-#{number}-#{address}")
+    end
+    (shown[File.basename(path, ".*")] ||= []).concat(used.values.compact)
+
+    # One screen can show several pictures. A <picture> shows one of its files:
+    # phones get the phone file, and we count the largest for a laptop.
+    screen.css("img").each do |image|
+      nodes = image.parent.name == "picture" ? image.parent.css("img, source") : [image]
+      files = nodes.flat_map { |node| [node["src"], *srcset(node)] }.compact.filter_map { |address| used[address] }.map { |target| File.join(SITE, target) }
+      files = files.select { |file| File.file?(file) }.uniq.sort_by { |file| -File.size(file) }
+      next if files.empty?
+
+      phone = files.find { |file| file.end_with?("-phone-720.webp") } || files.first
+      weights["phone"][phone] = File.size(phone)
+      weights["laptop"][files.first] = File.size(files.first)
+    end
+  end
+  weights.each do |screen, files|
+    over = files.values.sum - PAGE_BUDGETS[screen] * 1024
+    next unless over.positive?
+
+    fail!("study", path, "its pictures add up to #{(files.values.sum / 1024.0).ceil} KB on a #{screen}, which is #{(over / 1024.0).ceil} KB over the #{PAGE_BUDGETS[screen]} KB allowed", "weight-#{screen}")
+  end
+
+  # A screenshot outside a screen would pass by the rules above.
+  page.css("main img, main source").each do |node|
+    next if node.ancestors(SCREEN).any?
+
+    [node["src"], *srcset(node)].compact.each do |address|
+      next if internal(address, "/case-studies/") == PORTRAIT
+
+      fail!("study", path, "shows #{address} outside a #{SCREEN}", "outside-#{address}")
+    end
+  end
+
+  next if lists.key?(path)
+
+  data = "_data/case_studies/#{File.basename(path, '.*')}.yml"
+  if screens.any? && !File.file?(File.join(ROOT, data))
+    fail!("study", path, "shows a screen, but #{data} does not exist", "data")
+  elsif screens.empty? && File.file?(File.join(ROOT, data))
+    fail!("study", path, "shows no #{SCREEN}, but #{data} exists. Without that class, a screen is not checked", "screens")
+  end
+end
+
+data_files.each do |file|
+  path = file.delete_prefix("#{ROOT}/")
+  fail!("study", path, "names #{employer}", "employer") if File.read(file, encoding: "UTF-8").match?(employer_word)
+end
+
+# Every file in the folder goes live, whether or not a page shows it.
+approved = {}
+File.readlines(PICTURES_FILE, chomp: true, encoding: "UTF-8").map(&:strip).reject { |line| line.empty? || line.start_with?("#") }.each do |line|
+  sum, name = line.split(/\s+/, 2)
+  next fail!("picture", "test/pictures.txt", "has a line that cannot be read: “#{line}”", line) unless sum.match?(/\A\h{64}\z/) && name
+
+  approved[name] = sum.downcase
+end
+
+Dir.glob(File.join(SITE, PICTURES, "**/*"), File::FNM_DOTMATCH).select { |file| File.file?(file) }.sort.each do |file|
+  path = file.delete_prefix("#{SITE}/")
+  data = File.binread(file)
+  needed = File.basename(file)[PICTURE_NAME] && Regexp.last_match.captures.compact.first.to_i
+  picture = webp(data)
+
+  if needed.nil?
+    fail!("picture", path, "needs a name that ends in -1040.webp, -2080.webp or -phone-720.webp", "name")
+  elsif data.bytesize > PICTURE_BUDGETS[needed] * 1024
+    fail!("picture", path, "has #{data.bytesize / 1024} KB, needs #{PICTURE_BUDGETS[needed]} KB or less", "size")
+  end
+
+  if picture.nil?
+    fail!("picture", path, "is not a WebP file", "format")
+  else
+    fail!("picture", path, "is #{picture[:width]} pixels wide, but its name says #{needed}", "width") if needed && picture[:width] != needed
+    hidden = picture[:parts].uniq - WEBP_PARTS
+    fail!("picture", path, "holds hidden data (#{hidden.map(&:strip).join(', ')}). Make it again with script/screenshots", "hidden") if hidden.any?
+  end
+
+  # The pictures of a scheduled study wait for its page.
+  study = path.delete_prefix(PICTURES.delete_prefix("/"))[%r{\A([^/]+)/}, 1]
+  unless scheduled.include?(study) || shown[study]&.include?("/#{path}")
+    fail!("picture", path, "is not shown on the page of its study, but would still be live at its own address. Delete it, or show it", "unused")
+  end
+
+  if approved[path].nil?
+    fail!("picture", path, "is not in test/pictures.txt. Add it there only after Dinesh has seen this exact file", "approved")
+  elsif approved[path] != Digest::SHA256.hexdigest(data)
+    fail!("picture", path, "is not the file that test/pictures.txt lists. Dinesh has to see the new one first", "approved")
+  end
+end
+
+styled = studies.values + lists.values
+built.each do |url, page|
+  count = page.css('link[rel~="stylesheet"][href]').count { |link| internal(link["href"], url) == STUDY_STYLES }
+  needed = styled.include?(url) ? 1 : 0
+  fail!("study", url, "loads #{STUDY_STYLES} #{count} times, needs #{needed}", "styles") unless count == needed
 end
 
 # --- Report -----------------------------------------------------------------

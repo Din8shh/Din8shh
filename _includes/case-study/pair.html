@@ -1,0 +1,37 @@
+{%- comment -%}
+  Two phone screenshots side by side, each with a label above it, then the notes
+  and the caption. The markers are on the second picture. They stay side by
+  side on a phone, so that the two can be compared. With `stack: true` the second
+  goes under the first there, for pictures whose small figures have to be read.
+
+  {% raw %}{% include case-study/pair.html name="team" %}{% endraw %}
+
+  The entry under `shots` in the study's data file is like a phone shot, with a
+  `label`. It also has `first`: the name of another shot as `picture`, and the
+  `label` and `alt` that its phone picture takes here. If no figure of its own
+  shows that shot, its entry needs only its `phone` size.
+{%- endcomment -%}
+{%- assign shots = site.data.case_studies[page.slug].shots -%}
+{%- assign shot = shots[include.name] -%}
+{%- assign first = shots[shot.first.picture] -%}
+{%- capture folder %}/images/case-studies/{{ page.slug }}/{% endcapture -%}
+{%- capture first_file %}{{ folder }}{{ shot.first.picture }}-phone-720.webp{% endcapture -%}
+{%- capture second_file %}{{ folder }}{{ include.name }}-phone-720.webp{% endcapture -%}
+<figure class="shot shot--pair{% if shot.stack %} shot--stack{% endif %} sample-screen">
+  <div class="shot-pair">
+    <div>
+      <p class="shot-label">{{ shot.first.label | escape }}</p>
+      <div class="shot-frame">
+        <img src="{{ first_file | relative_url }}" width="{{ first.phone[0] }}" height="{{ first.phone[1] }}" alt="{{ shot.first.alt | escape }}" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div>
+      <p class="shot-label">{{ shot.label | escape }}</p>
+      <div class="shot-frame">
+        <img src="{{ second_file | relative_url }}" width="{{ shot.phone[0] }}" height="{{ shot.phone[1] }}" alt="{{ shot.alt | escape }}" loading="lazy" decoding="async">
+        {% include case-study/marks.html notes=shot.notes %}
+      </div>
+    </div>
+  </div>
+  {% include case-study/notes.html notes=shot.notes caption=shot.caption %}
+</figure>

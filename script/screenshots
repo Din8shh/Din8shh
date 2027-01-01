@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Turns screenshots of a tool into the pictures of a case study.
+
+  script/screenshots FOLDER STUDY
+
+FOLDER holds the PNG originals, and must be outside this repository, which is
+public. STUDY is the study's file name without `.md`. Each original is named
+after a view, which is an entry under `shots` in _data/case_studies/STUDY.yml:
+
+  summary.png        a desktop screenshot, at least 2080 pixels wide
+  summary-phone.png  a phone screenshot, at least 720 pixels wide
+
+Any other PNG in FOLDER stops the script before it writes anything.
+
+It writes WebP files to images/case-studies/STUDY, without any hidden data such
+as the time, the program or a colour profile, and prints their sizes.
+
+Needs Python with this version, for the same bytes on every run:
+  pip install pillow==13.0.0
+It reads the data file with Ruby, which the site needs anyway.
+
+Show a screenshot to Dinesh before you commit it: a public repository keeps
+every picture in its history. Only then add its line to test/pictures.txt.
+"""
+
+import hashlib
+import io
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageCms
+
+ROOT = Path(__file__).resolve().parent.parent
+# Width in pixels => largest size in KB. script/check has the same numbers.
+BUDGETS = {720: 70, 1040: 90, 2080: 180}
+NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+
+
+def original(path):
+    """The picture as plain sRGB on white, which drops all its hidden data."""
+    image = Image.open(path)
+    profile = image.info.get("icc_profile")
+    image = image.convert("RGBA")
+    flat = Image.new("RGB", image.size, "white")
+    flat.paste(image, mask=image.getchannel("A"))
+    if profile:
+        source = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+        flat = ImageCms.profileToProfile(flat, source, ImageCms.createProfile("sRGB"))
+    clean = Image.new("RGB", flat.size)
+    clean.paste(flat)
+    return clean
+
+
+def webp(image, budget):
+    """The smaller of exact and nearly exact. Quality drops only to fit."""
+    def encode(**options):
+        out = io.BytesIO()
+        image.save(out, "WEBP", method=6, **options)
+        return out.getvalue()
+
+    data = min(encode(lossless=True, quality=100), encode(quality=88), key=len)
+    for quality in range(84, 59, -4):
+        if len(data) <= budget * 1024:
+            break
+        data = encode(quality=quality)
+    return data
+
+
+def wanted(study):
+    """The names of the originals that the study's data file asks for."""
+    data = ROOT / "_data" / "case_studies" / f"{study}.yml"
+    if not data.is_file():
+        sys.exit(f"script/screenshots: there is no {data.relative_to(ROOT)}, which names the views.")
+    code = "puts JSON.generate((YAML.safe_load(File.read(ARGV[0], encoding: 'UTF-8')) || {})['shots'] || {})"
+    try:
+        run = subprocess.run(["ruby", "-rjson", "-ryaml", "-e", code, str(data)], capture_output=True, text=True)
+    except FileNotFoundError:
+        sys.exit("script/screenshots: Ruby is not installed. The site needs it too.")
+    if run.returncode:
+        sys.exit(f"script/screenshots: {data.relative_to(ROOT)} cannot be read.\n{run.stderr.strip()}")
+    names = set()
+    for view, shot in json.loads(run.stdout).items():
+        names |= {view} if "desktop" in shot else set()
+        names |= {f"{view}-phone"} if "phone" in shot else set()
+    return names
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    folder, study = Path(sys.argv[1]).resolve(), sys.argv[2]
+    if folder == ROOT or ROOT in folder.parents:
+        sys.exit("script/screenshots: keep the originals outside this repository, because it is public.")
+    if not (ROOT / "_case_studies" / f"{study}.md").is_file():
+        sys.exit(f"script/screenshots: there is no _case_studies/{study}.md.")
+    originals = sorted(folder.glob("*.png"))
+    if not originals:
+        sys.exit(f"script/screenshots: there are no PNG files in {folder}.")
+
+    names = wanted(study)
+    strangers = [path.name for path in originals if path.stem not in names]
+    if strangers:
+        sys.exit(
+            f"script/screenshots: nothing was written, because the study does not ask for {', '.join(strangers)}.\n"
+            f"Its data file asks for: {', '.join(sorted(f'{name}.png' for name in names)) or 'no pictures'}."
+        )
+
+    # Look at every original first, so that a bad one leaves nothing half done.
+    jobs = []
+    for path in originals:
+        if not NAME.fullmatch(path.stem):
+            sys.exit(f"script/screenshots: {path.name} needs a name in small letters, digits and hyphens.")
+        widths = [720] if path.stem.endswith("-phone") else [1040, 2080]
+        image = original(path)
+        if image.width < max(widths):
+            sys.exit(f"script/screenshots: {path.name} is {image.width} pixels wide, needs {max(widths)} or more.")
+        jobs += [(path.stem, image, width) for width in widths]
+
+    out = ROOT / "images" / "case-studies" / study
+    out.mkdir(parents=True, exist_ok=True)
+    over = False
+    lines = []
+    for name, image, width in jobs:
+        height = round(image.height * width / image.width)
+        data = webp(image.resize((width, height), Image.Resampling.LANCZOS), BUDGETS[width])
+        file = out / f"{name}-{width}.webp"
+        file.write_bytes(data)
+        fits = len(data) <= BUDGETS[width] * 1024
+        over |= not fits
+        print(f"{'ok  ' if fits else 'OVER'}  {len(data) / 1024:6.1f} of {BUDGETS[width]} KB  {width} x {height}  {file.relative_to(ROOT)}")
+        lines.append(f"{hashlib.sha256(data).hexdigest()}  {file.relative_to(ROOT)}")
+    print("\nFor test/pictures.txt, once Dinesh has seen these exact files:\n")
+    print("\n".join(lines))
+    sys.exit("\nscript/screenshots: a picture is over its budget. Crop it, or show less in it." if over else 0)
+
+
+main()

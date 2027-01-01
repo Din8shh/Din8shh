@@ -26,20 +26,7 @@ layout: default
 
 <hr class="end-rule">
 
-<aside class="card author-note" aria-label="About the author">
-  <img class="portrait portrait--small" src="{{ "/images/dinesh.jpg" | relative_url }}" alt="" width="400" height="400" loading="lazy">
-  <div>
-    <p>{{ site.data.article.author_note | escape }}</p>
-    <ul class="link-row">
-      <li><a href="{{ "/about/" | relative_url }}">More about my work</a></li>
-      {%- for channel in site.data.profile.channels %}
-      <li><a href="{{ channel.url }}" rel="me">{{ channel.name | escape }}</a></li>
-      {%- endfor %}
-      <li><a href="{{ "/feed.xml" | relative_url }}">RSS</a></li>
-    </ul>
-  </div>
-</aside>
-
+{% include author-note.html %}
 {%- if keep_reading.size > 0 %}
 <section>
   <h2 class="section-label">Keep reading</h2>

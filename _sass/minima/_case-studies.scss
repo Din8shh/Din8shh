@@ -1,0 +1,426 @@
+/**
+ * Case studies: the list page, a study and its pictures
+ *
+ * Only these pages load this file, after main.css. Colours come from the tokens
+ * in minima.scss.
+ */
+@import "minima/tools";
+
+/**
+ * List page
+ */
+.study-list {
+  margin: 32px 0 0;
+  list-style: none;
+
+  > li {
+    margin: 0;
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+
+    &:last-child {
+      border-bottom: 1px solid var(--border);
+    }
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--text-soft);
+  }
+}
+
+.study-title {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+
+  // A 44px target around one line of title. The margins give the height back.
+  a {
+    display: inline-block;
+    margin: -9px -8px;
+    padding: 9px 8px;
+    color: var(--text);
+    text-decoration-color: transparent;
+
+    @include hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
+
+    // Draws the focus ring around the title, not around the target.
+    &:focus-visible {
+      outline-offset: -5px;
+    }
+  }
+}
+
+.study-list .study-meta {
+  margin-top: 8px;
+  font: 450 14px/1.5 var(--font-sans);
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+
+/**
+ * At a glance
+ */
+.glance-heading { // For screen readers. The row reads by itself.
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.glance {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 24px 0 40px;
+  padding: 16px 0;
+  border: solid var(--border);
+  border-width: 1px 0;
+  font: 450 15px/1.45 var(--font-sans);
+  overflow-wrap: break-word;
+
+  @include media-query($on-palm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  dt {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin-top: 2px;
+  }
+}
+
+/**
+ * Notes: a numbered mark on the picture, and the same number with its line below
+ */
+.note-mark,
+.shot-mark,
+.screen-notes li::before {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  font: 600 14px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--bg);
+  background: var(--text);
+  border-radius: 50%;
+}
+
+.screen-notes {
+  margin: 12px 0 0;
+  font: 450 15px/1.5 var(--font-sans);
+  color: var(--text-soft);
+  list-style: none;
+  counter-reset: note;
+
+  li {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+    counter-increment: note;
+
+    &::before {
+      content: counter(note);
+    }
+  }
+}
+
+.sample-screen {
+  margin: 32px 0;
+
+  > figcaption {
+    margin-top: 10px;
+  }
+}
+
+/**
+ * Screenshots
+ */
+.shot-frame,
+.screen-frame {
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.shot-frame {
+  position: relative;
+  background: #fff;
+
+  img {
+    display: block;
+    width: 100%;
+    border-radius: 0;
+  }
+}
+
+// A screenshot keeps its own colours. Dark mode only dims it, against glare.
+[data-theme="dark"] .shot-frame img {
+  filter: brightness(0.86);
+}
+
+// Sits on a picture, not on the page, so its colours are the same in both themes.
+// --x and --y are its place on the desktop picture, --px and --py on the phone one.
+// It stays 14px inside the frame, so that a small picture never cuts it off.
+.shot-mark {
+  position: absolute;
+  top: clamp(14px, var(--top, var(--y)), 100% - 14px);
+  left: clamp(14px, var(--left, var(--x)), 100% - 14px);
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  color: #fff;
+  background: #14140f;
+  box-shadow: 0 0 0 2px #fff, 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.shot--wide {
+  // Wider than the text from here on, so the tool's own text can be read.
+  @media (min-width: 1100px) {
+    .shot-frame {
+      --width: min(1040px, 100vw - 80px);
+      width: var(--width);
+      margin-left: calc((100% - var(--width)) / 2);
+    }
+  }
+
+  // The same width at which the picture changes in shot.html.
+  &.has-phone {
+    @media (max-width: 600px) {
+      .shot-frame {
+        max-width: 360px;
+        margin: 0 auto;
+      }
+
+      .shot-mark {
+        --top: var(--py);
+        --left: var(--px);
+      }
+    }
+  }
+}
+
+// A wide picture that phones skip, or a note that is for the wide picture only.
+// The same width again, so that a note goes when its picture changes.
+@media (max-width: 600px) {
+  .not-on-phone,
+  .has-phone .not-on-phone {
+    display: none;
+  }
+}
+
+.shot--phone,
+.shot--pair {
+  .shot-mark {
+    --top: var(--py);
+    --left: var(--px);
+  }
+}
+
+.shot--phone {
+  .shot-frame {
+    width: 100%; // Holds the place of a picture that has not loaded yet.
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  // Notes and caption beside the picture, centred on it together.
+  @media (min-width: 720px) {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    column-gap: 28px;
+
+    .shot-frame {
+      grid-row: 1 / span 2;
+    }
+
+    .screen-notes {
+      align-self: end;
+      margin-top: 0;
+    }
+  }
+}
+
+.shot-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  gap: 24px;
+  align-items: end; // Keeps the pictures level when one label takes two lines.
+  justify-content: center;
+
+  @include media-query($on-palm) {
+    gap: 12px;
+
+    .shot--stack & {
+      grid-template-columns: minmax(0, 300px);
+      gap: 24px;
+    }
+  }
+}
+
+.shot-label {
+  margin: 0 0 8px;
+  font: 600 14px/1.4 var(--font-sans);
+  color: var(--text-muted);
+}
+
+/**
+ * Levels: a tree of who sees what
+ */
+.screen-frame {
+  font: 450 15px/1.45 var(--font-sans);
+}
+
+.screen-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-soft);
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.screen-tag {
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.levels {
+  --line: 1px solid var(--border-strong);
+  margin: 0;
+  padding: 20px 16px;
+  list-style: none;
+  text-align: center;
+
+  li {
+    margin: 0;
+  }
+
+  ul {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 14px 0 0;
+    list-style: none;
+  }
+
+  // Each level draws its own part of the lines: up to the shared line, and the
+  // shared line as far as its neighbours.
+  ul li {
+    position: relative;
+    padding: 14px 6px 0;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+    }
+
+    &::before {
+      top: 0;
+      left: 50%;
+      height: 14px;
+      border-left: var(--line);
+    }
+
+    &::after {
+      top: 0;
+      right: 0;
+      left: 0;
+      border-top: var(--line);
+    }
+
+    &:first-child::after { left: 50%; }
+    &:last-child::after { right: 50%; }
+  }
+}
+
+.level {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px 6px 10px;
+  font-weight: 500;
+  text-align: left;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+
+.level--top {
+  font-weight: 600;
+  background: var(--bg-soft);
+
+  // From the top level down to the shared line.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    height: 14px;
+    border-left: var(--line);
+  }
+}
+
+// On a phone the levels stack, with the line down their left side.
+@include media-query($on-palm) {
+  .levels {
+    text-align: left;
+
+    ul {
+      display: block;
+      margin: 0 0 0 20px;
+    }
+
+    ul li {
+      padding: 10px 0 0 18px;
+
+      &::before {
+        top: 30px;
+        left: 0;
+        width: 18px;
+        height: 0;
+        border-top: var(--line);
+        border-left: 0;
+      }
+
+      &::after,
+      &:first-child::after {
+        top: 0;
+        right: auto;
+        bottom: 0;
+        left: 0;
+        border-top: 0;
+        border-left: var(--line);
+      }
+
+      &:last-child::after {
+        bottom: auto;
+        height: 31px;
+      }
+    }
+  }
+
+  .level--top::after {
+    content: none;
+  }
+}
