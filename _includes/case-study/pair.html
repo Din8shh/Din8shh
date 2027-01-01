@@ -1,16 +1,15 @@
 {%- comment -%}
   Two phone screenshots side by side, each with a label above it, then the notes
-  and the caption. The markers are on the second picture. On a phone the second
-  picture sits under the first.
+  and the caption. The markers are on the second picture. They stay side by
+  side on a phone, so that the two can be compared. With `stack: true` the second
+  goes under the first there, for pictures whose small figures have to be read.
 
   {% raw %}{% include case-study/pair.html name="team" %}{% endraw %}
 
   The entry under `shots` in the study's data file is like a phone shot, with a
   `label`. It also has `first`: the name of another shot as `picture`, and the
   `label` and `alt` that its phone picture takes here. If no figure of its own
-  shows that shot, its entry needs only its `phone` size. `crop` is optional: the
-  part to show of both pictures, from the top, as [width, height]. Marker
-  positions are then in per cent of that part.
+  shows that shot, its entry needs only its `phone` size.
 {%- endcomment -%}
 {%- assign shots = site.data.case_studies[page.slug].shots -%}
 {%- assign shot = shots[include.name] -%}
@@ -18,7 +17,7 @@
 {%- capture folder %}/images/case-studies/{{ page.slug }}/{% endcapture -%}
 {%- capture first_file %}{{ folder }}{{ shot.first.picture }}-phone-720.webp{% endcapture -%}
 {%- capture second_file %}{{ folder }}{{ include.name }}-phone-720.webp{% endcapture -%}
-<figure class="shot shot--pair sample-screen"{% if shot.crop %} style="--crop:{{ shot.crop[0] }}/{{ shot.crop[1] }}"{% endif %}>
+<figure class="shot shot--pair{% if shot.stack %} shot--stack{% endif %} sample-screen">
   <div class="shot-pair">
     <div>
       <p class="shot-label">{{ shot.first.label | escape }}</p>

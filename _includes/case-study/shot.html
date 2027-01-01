@@ -11,11 +11,14 @@
   get that picture instead. A shot with only `phone` sizes is shown small, with
   its notes beside it. Each note gives its marker as [left, top] in per cent, as
   `desktop` and `phone`. A note without `phone` shows on the wide picture only.
+
+  With `hide_on_phone: true` a wide shot is left out on phones, for a picture
+  whose phone version follows in a pair.
 {%- endcomment -%}
 {%- assign shot = site.data.case_studies[page.slug].shots[include.name] -%}
 {%- capture base %}/images/case-studies/{{ page.slug }}/{{ include.name }}{% endcapture -%}
 {%- capture phone_file %}{{ base }}-phone-720.webp{% endcapture -%}
-<figure class="shot {% if shot.desktop %}shot--wide{% if shot.phone %} has-phone{% endif %}{% else %}shot--phone{% endif %} sample-screen">
+<figure class="shot {% if shot.desktop %}shot--wide{% if shot.phone %} has-phone{% endif %}{% if shot.hide_on_phone %} not-on-phone{% endif %}{% else %}shot--phone{% endif %} sample-screen">
   <div class="shot-frame">
     {%- if shot.desktop %}
     {%- capture small_file %}{{ base }}-1040.webp{% endcapture -%}

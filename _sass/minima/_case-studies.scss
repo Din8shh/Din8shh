@@ -210,11 +210,16 @@
         --top: var(--py);
         --left: var(--px);
       }
-
-      .not-on-phone {
-        display: none;
-      }
     }
+  }
+}
+
+// A wide picture that phones skip, or a note that is for the wide picture only.
+// The same width again, so that a note goes when its picture changes.
+@media (max-width: 600px) {
+  .not-on-phone,
+  .has-phone .not-on-phone {
+    display: none;
   }
 }
 
@@ -228,6 +233,7 @@
 
 .shot--phone {
   .shot-frame {
+    width: 100%; // Holds the place of a picture that has not loaded yet.
     max-width: 320px;
     margin: 0 auto;
   }
@@ -253,17 +259,16 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 300px));
   gap: 24px;
+  align-items: end; // Keeps the pictures level when one label takes two lines.
   justify-content: center;
 
   @include media-query($on-palm) {
-    grid-template-columns: minmax(0, 300px);
-  }
+    gap: 12px;
 
-  // A cropped pair shows the top of both pictures.
-  img {
-    aspect-ratio: var(--crop, auto);
-    object-fit: cover;
-    object-position: top;
+    .shot--stack & {
+      grid-template-columns: minmax(0, 300px);
+      gap: 24px;
+    }
   }
 }
 
