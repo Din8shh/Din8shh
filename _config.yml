@@ -54,6 +54,12 @@ redirect_from:
 sass:
   style: compressed
 
+# Case studies. Each file in _case_studies is one, and its name is its address.
+collections:
+  case_studies:
+    output: true
+    permalink: /case-studies/:name/
+
 defaults:
   # The picture shown when any page is shared. A post can name its own with
   # `image:`, as a 1200 by 630 PNG under 300 KB.
@@ -73,6 +79,11 @@ defaults:
       # A new post takes its address from its file name. The 13 older articles
       # name their own addresses, which must never change.
       permalink: /blog/:title/
+  - scope:
+      path: ""
+      type: case_studies
+    values:
+      layout: case-study
 
 # Exclude from processing.
 # The following items will not be processed, by default.

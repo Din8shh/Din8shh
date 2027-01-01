@@ -33,6 +33,35 @@ You can do this on GitHub: open `_posts`, choose **Add file**, then **Create new
 
 This repository is public, so anyone can read drafts and scheduled posts on GitHub.
 
+## Add a case study
+
+Add one file to `_case_studies/`. Its name is its address: `name-of-the-tool.md` is published at `din8sh.com/case-studies/name-of-the-tool/`. The Case studies page lists it by itself. Don't rename the file once it is live.
+
+```markdown
+---
+title: What the tool is or does
+description: One sentence of 50 to 155 characters, for search results and shared links.
+summary: One sentence for the Case studies page.
+date: 2027-01-05
+role: What you did
+period: "2027"
+built_with:
+  - One tool
+  - Another tool
+status: In use
+order: 2
+---
+
+The text starts here. Leave out the title and the facts above, because the page prints them.
+```
+
+- `date` is the day it first goes live, and never changes. A future date schedules it, as with a post. Add `updated: 2027-02-10` after a change that matters to readers.
+- `status` is `In use`, `In progress` or `Retired`.
+- `order` is its place on the Case studies page. Two studies can't share a number.
+- Sample screens go in `<figure class="screen sample-screen">`, and end with a `figcaption` that starts with "Screenshot with sample data" or "Drawn with sample data". Their made-up values go in `_data/case_studies/`, in a file with the same name that ends in `.yml`.
+
+Show made-up data only. Files in `_data/` are public too.
+
 ## Undo a change
 
 - **Take a post down.** Delete its file from `_posts/` on GitHub and commit.
@@ -72,6 +101,13 @@ To check the build that gets published, run `export JEKYLL_ENV=production` first
 - a page without a tab icon, or without a share image of 1200 by 630 that is under 300 KB
 - a Home or About page that no longer gives the role in `_data/profile.yml`, or whose description no longer names the employer
 - a post with a missing field, an unknown topic, a badly formed file name or a date that differs from its file name
+- a case study with a missing or wrong field, a badly formed file name, or a published date that differs from its `date`
+- a Case studies page that does not link to every study exactly once
+- a sample screen without its caption, without its data file, or with a link, form, script or main heading in it, and a data file whose study shows no sample screen
+- a case study page with "Placeholder", a draft mark such as `[GAP]`, "machine" (except in "machine learning"), a phone number, an email address or an amount in rupees
+- the employer's name in a sample screen or in `_data/case_studies/`
+- the case study styles missing from a case study page, or loaded on any other page
+- an address in the sitemap that has no page
 - an address in `test/addresses.txt` that no longer does what its line says
 - a link to an address that only forwards to another one
 
