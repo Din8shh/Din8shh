@@ -5,7 +5,7 @@ permalink: /about/
 redirect_from:
   - /what_im_doin_now/
   - /uses_this/
-description: Dinesh Yadav founded Farmer Amigo, built products for farmers at FarMart, and now leads budgeting and P&L management for farm mechanisation at UPL.
+description: Dinesh Yadav founded Farmer Amigo, built products for farmers at FarMart, and now contributes to the budget and P&L for farm mechanisation at UPL.
 
 # The words on this page live here: the summary and "What I do" below the second
 # dashed line, the lists above it. The contact sentence and the channels live in
@@ -68,7 +68,7 @@ I’m an agritech operator. I started in farmers’ fields in 2019, founded Farm
 
 ### Work
 
-I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}), based in Bengaluru. I lead budgeting and P&L management for farm mechanisation, where farmers book spraying and other services by the acre. I started our equipment leasing business from zero. I was product manager for crop monitoring too, from onboarding farmers to NDVI-based advisory and spray records. And I built an operations dashboard with AI that the team now uses.
+I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}), based in Bengaluru. I contribute to the budget and P&L for farm mechanisation, where farmers book spraying and other services by the acre. I started our equipment leasing business from zero. I was product manager for crop monitoring too, from onboarding farmers to NDVI-based advisory and spray records. And I built an operations dashboard with AI that the team now uses.
 
 ### Writing
 
