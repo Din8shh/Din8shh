@@ -1,0 +1,8 @@
+# The pictures of the case studies that may go live. script/check reads this
+# file, because its rules for words cannot read a picture.
+#
+#   SHA-256  FILE
+#
+# Add a line only after Dinesh has seen that exact file, and say so in the
+# commit message. script/screenshots prints the lines. A file that changes needs
+# a new look and a new line.

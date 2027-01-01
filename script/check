@@ -12,6 +12,7 @@
 
 require "bundler/setup"
 require "date"
+require "digest"
 require "html-proofer"
 require "nokogiri"
 require "uri"
@@ -21,6 +22,7 @@ ROOT = File.expand_path("..", __dir__)
 SITE = File.expand_path(ARGV[0] || "_site", Dir.pwd)
 KNOWN_FILE = File.join(ROOT, "script/known-failures.txt")
 ADDRESSES_FILE = File.join(ROOT, "test/addresses.txt")
+PICTURES_FILE = File.join(ROOT, "test/pictures.txt")
 LIVE = "https://din8sh.com"
 
 MIN_TEXT = 150
@@ -66,6 +68,11 @@ def internal(link, from)
   uri.to_s.start_with?("#{LIVE}/") ? URI::DEFAULT_PARSER.unescape(uri.path) : nil
 rescue URI::Error
   nil # html-proofer reports links that cannot be read.
+end
+
+# The addresses in a srcset, which lists sizes: "a-1040.webp 1040w, a-2080.webp 2080w".
+def srcset(node)
+  node["srcset"].to_s.split(/,\s+|,\z/).map { |part| part.strip.split(/\s+/).first }.compact
 end
 
 # --- Links, images and scripts, through html-proofer ------------------------
@@ -147,6 +154,7 @@ built.each do |url, doc|
   fail!("analytics", url, "loads analytics #{tags} times and starts it #{configs} times, needs #{analytics} of each in a #{ENV.fetch('JEKYLL_ENV', 'development')} build") unless [tags, configs] == [analytics, analytics]
 
   loads = doc.css('script[src], img[src], link[href]:not([rel="canonical"]):not([rel="alternate"])').filter_map { |node| node["src"] || node["href"] }
+  loads += doc.css("img[srcset], source[srcset]").flat_map { |node| srcset(node) }
   loads.map { |address| address[%r{\A(?:https?:)?//([^/]+)}, 1] }.compact.uniq.each do |host|
     next if [URI(LIVE).host, "www.googletagmanager.com"].include?(host)
 
@@ -356,7 +364,16 @@ STUDY_STYLES = "/assets/case-studies.css"
 SCREEN = "figure.sample-screen"
 SCREEN_CAPTIONS = ["Screenshot with sample data", "Drawn with sample data"].freeze
 # A screen is a picture, or is drawn with text. Only details and summary may react.
-SCREEN_BANNED = "a, form, input, button, select, textarea, iframe, script, h1, h2"
+SCREEN_BANNED = "a, form, input, button, select, textarea, iframe, script, h1, h2, image, video, object, embed"
+# Screenshots. Width in pixels => largest size in KB, as in script/screenshots.
+PICTURES = "/images/case-studies/"
+PICTURE_NAME = /(?:\A|-)(?:phone-(720)|(1040)|(2080))\.webp\z/
+PICTURE_BUDGETS = { 720 => 70, 1040 => 90, 2080 => 180 }.freeze
+PAGE_BUDGET = 600
+# The one picture allowed outside a screen: Dinesh, in the author note.
+PORTRAIT = "/images/dinesh.jpg"
+# The parts of a WebP file that hold the picture. All others hold hidden data.
+WEBP_PARTS = ["VP8X", "VP8 ", "VP8L", "ALPH"].freeze
 # What the words on these pages must not contain. Each text is read by itself,
 # because table cells side by side would join into one long number.
 STUDY_WORDS = {
@@ -378,6 +395,29 @@ def texts(node)
   words += [node, *node.css("*")].flat_map { |part| %w[aria-label alt title].map { |name| part[name] } }
   words += node.css('a[href^="mailto:"], a[href^="tel:"]').map { |link| link["href"] }
   words.map { |text| squish(text) }.reject(&:empty?)
+end
+
+# The width of a WebP file and the names of its parts, or nil for another file.
+def webp(data)
+  return unless data[0, 4] == "RIFF" && data[8, 4] == "WEBP"
+
+  width = nil
+  parts = []
+  at = 12
+  while at + 8 <= data.bytesize
+    name = data[at, 4]
+    size = data[at + 4, 4].unpack1("V")
+    body = data[at + 8, 10].to_s
+    parts << name.inspect.delete('"')
+    case name
+    when "VP8 " then width ||= body[6, 2].to_s.unpack1("v").to_i & 0x3fff
+    when "VP8L" then width ||= (body[1, 4].to_s.unpack1("V").to_i & 0x3fff) + 1
+    end
+    at += 8 + size + (size & 1)
+  end
+  # Something that does not fit in a part is hidden data too.
+  parts << "the end of the file" unless at == data.bytesize && data[4, 4].unpack1("V") + 8 == data.bytesize
+  { width: width, parts: parts }
 end
 
 # A date with a time is not a plain date, and could fall on another day.
@@ -481,6 +521,7 @@ studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, 
     fail!("study", path, "its page says “#{found.first[0, 80]}”#{more}: #{advice}", rule)
   end
 
+  weight = 0
   screens = page.css(SCREEN)
   screens.each.with_index(1) do |screen, number|
     caption = screen.element_children.last
@@ -494,6 +535,37 @@ studies.merge(lists.select { |_, address| built.key?(address) }).each do |path, 
     fail!("study", path, "screen #{number} contains #{banned.map { |name| "<#{name}>" }.join(', ')}. Only details and summary may react, and headings belong in the text", "screen-#{number}-inside") if banned.any?
 
     fail!("study", path, "screen #{number} names #{employer}", "screen-#{number}-employer") if texts(screen).any?(employer_word)
+
+    fail!("study", path, "screen #{number} is inside a link", "screen-#{number}-link") if screen.ancestors("a").any?
+    screen.css("img").each do |image|
+      missing = %w[alt width height].select { |name| squish(image[name]).empty? }
+      missing << 'loading="lazy"' unless image["loading"] == "lazy"
+      fail!("study", path, "screen #{number} has a picture without #{missing.join(', ')}", "screen-#{number}-picture") if missing.any?
+    end
+    used = screen.css("img, source").flat_map do |node|
+      named = [node["src"], *srcset(node)].compact
+      fail!("study", path, "screen #{number} has an <#{node.name}> that names no file", "screen-#{number}-empty") if named.empty?
+      named
+    end
+    used = used.uniq.to_h { |address| [address, internal(address, "/case-studies/")] }
+    used.each do |address, target|
+      next if target&.start_with?(PICTURES) && target.end_with?(".webp") && File.file?(File.join(SITE, target))
+
+      fail!("study", path, "screen #{number} names #{address}, which is not a WebP file in #{PICTURES}", "screen-#{number}-#{address}")
+    end
+    weight += used.values.compact.map { |target| File.join(SITE, target) }.select { |file| File.file?(file) }.map { |file| File.size(file) }.max.to_i
+  end
+  fail!("study", path, "its pictures add up to #{weight / 1024} KB, counting the largest of each screen, needs #{PAGE_BUDGET} KB or less", "weight") if weight > PAGE_BUDGET * 1024
+
+  # A screenshot outside a screen would pass by the rules above.
+  page.css("main img, main source").each do |node|
+    next if node.ancestors(SCREEN).any?
+
+    [node["src"], *srcset(node)].compact.each do |address|
+      next if internal(address, "/case-studies/") == PORTRAIT
+
+      fail!("study", path, "shows #{address} outside a #{SCREEN}", "outside-#{address}")
+    end
   end
 
   next if lists.key?(path)
@@ -509,6 +581,42 @@ end
 data_files.each do |file|
   path = file.delete_prefix("#{ROOT}/")
   fail!("study", path, "names #{employer}", "employer") if File.read(file, encoding: "UTF-8").match?(employer_word)
+end
+
+# Every file in the folder goes live, whether or not a page shows it.
+approved = {}
+File.readlines(PICTURES_FILE, chomp: true, encoding: "UTF-8").map(&:strip).reject { |line| line.empty? || line.start_with?("#") }.each do |line|
+  sum, name = line.split(/\s+/, 2)
+  next fail!("picture", "test/pictures.txt", "has a line that cannot be read: “#{line}”", line) unless sum.match?(/\A\h{64}\z/) && name
+
+  approved[name] = sum.downcase
+end
+
+Dir.glob(File.join(SITE, PICTURES, "**/*"), File::FNM_DOTMATCH).select { |file| File.file?(file) }.sort.each do |file|
+  path = file.delete_prefix("#{SITE}/")
+  data = File.binread(file)
+  needed = File.basename(file)[PICTURE_NAME] && Regexp.last_match.captures.compact.first.to_i
+  picture = webp(data)
+
+  if needed.nil?
+    fail!("picture", path, "needs a name that ends in -1040.webp, -2080.webp or -phone-720.webp", "name")
+  elsif data.bytesize > PICTURE_BUDGETS[needed] * 1024
+    fail!("picture", path, "has #{data.bytesize / 1024} KB, needs #{PICTURE_BUDGETS[needed]} KB or less", "size")
+  end
+
+  if picture.nil?
+    fail!("picture", path, "is not a WebP file", "format")
+  else
+    fail!("picture", path, "is #{picture[:width]} pixels wide, but its name says #{needed}", "width") if needed && picture[:width] != needed
+    hidden = picture[:parts].uniq - WEBP_PARTS
+    fail!("picture", path, "holds hidden data (#{hidden.map(&:strip).join(', ')}). Make it again with script/screenshots", "hidden") if hidden.any?
+  end
+
+  if approved[path].nil?
+    fail!("picture", path, "is not in test/pictures.txt. Add it there only after Dinesh has seen this exact file", "approved")
+  elsif approved[path] != Digest::SHA256.hexdigest(data)
+    fail!("picture", path, "is not the file that test/pictures.txt lists. Dinesh has to see the new one first", "approved")
+  end
 end
 
 styled = studies.values + lists.values
