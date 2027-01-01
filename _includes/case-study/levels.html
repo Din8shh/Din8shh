@@ -1,0 +1,27 @@
+{%- comment -%}
+  A small tree: one level on top and the levels under it, with a note for each.
+
+  {% raw %}{% include case-study/levels.html %}{% endraw %}
+
+  Every word comes from `levels` in the study's data file. The first entry of
+  `list` is the top one.
+{%- endcomment -%}
+{%- assign levels = site.data.case_studies[page.slug].levels -%}
+<figure class="screen sample-screen">
+  <div class="screen-frame">
+    <div class="screen-bar"><span>{{ levels.title | escape }}</span> <span class="screen-tag">{{ levels.tag | escape }}</span></div>
+    <ul class="levels" role="list">
+      {%- for level in levels.list %}
+      {%- if forloop.first %}
+      <li><span class="level level--top"><span class="note-mark" aria-hidden="true">1</span>{{ level.name | escape }}</span>
+        <ul role="list">
+      {%- else %}
+          <li><span class="level"><span class="note-mark" aria-hidden="true">{{ forloop.index }}</span>{{ level.name | escape }}</span></li>
+      {%- endif %}
+      {%- endfor %}
+        </ul>
+      </li>
+    </ul>
+  </div>
+  {% include case-study/notes.html notes=levels.list caption=levels.caption %}
+</figure>

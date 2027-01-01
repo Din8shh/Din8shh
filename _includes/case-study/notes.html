@@ -1,0 +1,10 @@
+{%- comment -%}
+  The numbered lines under a picture, and its caption. shot.html and levels.html
+  use it. The numbers match the markers because both follow the same order.
+{%- endcomment -%}
+<ol class="screen-notes" role="list">
+  {%- for note in include.notes %}
+  <li><span>{{ note.text | escape }}</span></li>
+  {%- endfor %}
+</ol>
+<figcaption>{{ include.caption | escape }}</figcaption>

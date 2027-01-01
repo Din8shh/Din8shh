@@ -1,0 +1,47 @@
+# Words, sizes and marker positions of the pictures in this case study.
+# Everything shown is made up. Notes appear in this order, numbered from 1.
+#
+# A note's `desktop` and `phone` say where its marker sits on that picture:
+# [from the left, from the top], in per cent.
+
+shots:
+  picture-one:
+    alt: Placeholder for a desktop screenshot with sample data.
+    caption: Screenshot with sample data. Placeholder caption for a wide picture.
+    desktop: [1040, 650]
+    phone: [360, 720]
+    notes:
+      - text: Placeholder note, ten words at most, about this part.
+        desktop: [4, 9]
+        phone: [6, 6]
+      - text: Placeholder note about the second part.
+        desktop: [4, 18]
+        phone: [6, 12]
+      - text: Placeholder note about the third part.
+        desktop: [52, 42]
+        phone: [6, 47]
+
+  picture-two:
+    alt: Placeholder for a phone screenshot with sample data.
+    caption: Screenshot with sample data. Placeholder caption for a phone picture.
+    phone: [360, 720]
+    notes:
+      - text: Placeholder note about the first part.
+        phone: [6, 6]
+      - text: Placeholder note, ten words at most, about this part.
+        phone: [6, 47]
+
+# The first entry of `list` is the top level.
+levels:
+  title: Placeholder title
+  tag: Sample data
+  caption: Drawn with sample data. Placeholder caption for the levels.
+  list:
+    - name: Placeholder top
+      text: Placeholder note about the top level.
+    - name: Placeholder one
+      text: Placeholder note about the first level.
+    - name: Placeholder two
+      text: Placeholder note about the second level.
+    - name: Placeholder three
+      text: Placeholder note about the third level, ten words long.

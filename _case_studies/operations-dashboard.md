@@ -14,3 +14,23 @@ order: 1
 ## Placeholder heading
 
 Placeholder paragraph. The approved text of the case study replaces everything below the front matter.
+
+## Placeholder heading
+
+Placeholder paragraph before a wide picture.
+
+{% include case-study/shot.html name="picture-one" %}
+
+Placeholder paragraph between two pictures.
+
+{% include case-study/shot.html name="picture-two" %}
+
+### Placeholder sub-heading
+
+Placeholder paragraph before the levels.
+
+{% include case-study/levels.html %}
+
+## Placeholder heading
+
+Placeholder paragraph.
