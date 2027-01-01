@@ -16,7 +16,7 @@ description: Dinesh Yadav is an agritech operator at UPL and a former founder. U
 
 I’m an agritech operator. I’ve worked with farmers since 2019, I write about what I learn, and I build with AI.
 
-- **Work.** I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}). I lead budgeting and P&L management for farm mechanisation, and I started our equipment leasing business from zero. [More about my work]({{ "/about/" | relative_url }}).
+- **Work.** I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}). I contribute to the budget and P&L for farm mechanisation, and I started our equipment leasing business from zero. [More about my work]({{ "/about/" | relative_url }}).
 - **Writing.** I write unfiltered: hot takes on [agritech]({{ "/agri_tech/" | relative_url }}), [agri inputs]({{ "/agri_inputs/" | relative_url }}) and [AI]({{ "/ai/" | relative_url }}), and [random musings]({{ "/random_musings/" | relative_url }}) from time to time.
 - **Exploring.** I’m obsessed with how AI is reshaping knowledge work, and what it can do for farmers. I use it daily and write about what actually works.
 
