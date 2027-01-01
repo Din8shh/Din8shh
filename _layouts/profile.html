@@ -32,7 +32,7 @@ layout: default
     <h2>{{ page.selected_work.heading | escape }}</h2>
     <ul>
       {%- for row in page.selected_work.rows %}
-      <li><strong>{{ row.fact | escape }}.</strong> {{ row.label | escape }}</li>
+      <li><strong>{{ row.fact | escape }}</strong> {{ row.label | escape }}</li>
       {%- endfor %}
     </ul>
     {%- endif %}

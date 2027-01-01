@@ -5,12 +5,12 @@ permalink: /about/
 redirect_from:
   - /what_im_doin_now/
   - /uses_this/
-description: Dinesh Yadav’s work at UPL, writing and experiments with AI, the jobs that came before, and three articles to start with.
+description: Dinesh Yadav founded Farmer Amigo, built products for farmers at FarMart, and now leads budgeting and P&L management for farm mechanisation at UPL.
 
 # The words on this page live here: the summary and "What I do" below the second
 # dashed line, the lists above it. The contact sentence and the channels live in
 # _data/profile.yml.
-updated: 2026-12-31
+updated: 2027-01-01
 updated_label: Updated
 
 # Newest first. Leave text out for a row with no description.
@@ -23,45 +23,56 @@ experience:
     - dates: Sep 2022 to Apr 2024
       role: Associate Product Manager, then Product Manager
       organisation: FarMart, Delhi NCR
-      text: I led user research and built a crop calendar and a weather feature for farmers.
+      text: >-
+        I built a crop calendar covering 23 crops. I also redesigned the app’s
+        home screen, which cut user churn by 15%, and ran a farm credit project
+        with women farmer groups near Pune.
     - dates: Dec 2020 to Sep 2022
       role: Founder
       organisation: Farmer Amigo, rural Bengaluru
       text: >-
-        We served over 2,000 farmers and delivered agri inputs (what farmers buy
-        to grow a crop) within 24 hours. We paused for lack of funding.
+        I built farming communities in groups of 20, each led by a farmer
+        partner. We delivered agri inputs within 24 hours and ran a ₹199-a-month
+        membership with crop and weather advisory. We had to pause for lack of
+        funding.
     - dates: Oct 2019 to 2020
       role: Field Assistant
       organisation: SWAL Corporation, a UPL company
-      text: I visited farmers’ fields and ran product trials with farmers and dealers around Hosur, Tamil Nadu.
+      text: >-
+        I visited over 1,000 farmers and introduced three new products to the
+        Hosur market in Tamil Nadu, through field trials with farmers and
+        dealers.
     - dates: 2015 to 2019
       role: B.Sc in Agriculture
       organisation: PGP College of Agricultural Sciences
 
-# Two to four results. With no rows, the whole section disappears.
+# Two to four results. Each fact runs on into its label as one line. With no
+# rows, the whole section disappears.
 selected_work:
   heading: Selected work
   rows:
-    - fact: ₹199 a month
-      label: "A farmer’s membership at Farmer Amigo: crop advice, weather advice and doorstep delivery."
+    - fact: 20,000 farmers
+      label: subscribed to the crop calendar I built at FarMart.
+    - fact: 2,000+ farmers
+      label: served by Farmer Amigo, the startup I founded.
     - fact: 1,300+ agriculture students
-      label: From 13 states, in my volunteer-run Discord community, started in 2020.
+      label: from 13 states, in the Discord community I started in 2020.
 
 contact:
   heading: Get in touch
 ---
 
-I work at UPL, which sells farmers around the world seeds and products that protect their crops. There I work on farm mechanisation. I also write here about agritech, agri inputs and AI, and I’m exploring what technology and AI can do for farmers.
+I’m an agritech operator. I started in farmers’ fields in 2019, founded Farmer Amigo, then built products for farmers at FarMart. Now I’m on the business side of farm mechanisation at UPL. I also write here about agritech, agri inputs and AI.
 
 ## What I do
 
 ### Work
 
-I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}), in Bengaluru, since April 2024. I work on farm mechanisation: farmers book services such as crop spraying by the acre. I work on pricing, costs and the yearly budget, on finding new customers and bringing past ones back, and on new services such as equipment leasing. I have also acted as product manager for crop monitoring projects, where we bring farmers on board and advise them through the season.
+I’m Manager, Growth Strategies at [UPL]({{ site.data.profile.employer.url }}), based in Bengaluru. I lead budgeting and P&L management for farm mechanisation, where farmers book spraying and other services by the acre. I started our equipment leasing business from zero. I was product manager for crop monitoring too, from onboarding farmers to NDVI-based advisory and spray records. And I built an operations dashboard with AI that the team now uses.
 
 ### Writing
 
-I write unfiltered about [agritech]({{ "/agri_tech/" | relative_url }}) (technology for farming), [agri inputs]({{ "/agri_inputs/" | relative_url }}) and [AI]({{ "/ai/" | relative_url }}). I have written here since October 2022, mostly to understand a subject better.
+I write unfiltered about [agritech]({{ "/agri_tech/" | relative_url }}), [agri inputs]({{ "/agri_inputs/" | relative_url }}) and [AI]({{ "/ai/" | relative_url }}), mostly to understand things better: why farmers stick with their local retailer, or whether direct-to-farmer marketplaces can work. I’ve been at it since October 2022.
 
 {% comment %} The three articles are the posts marked featured: true, newest first. {% endcomment %}
 {% assign chosen = site.posts | where: "featured", true %}
@@ -69,4 +80,4 @@ I write unfiltered about [agritech]({{ "/agri_tech/" | relative_url }}) (technol
 
 ### Exploring
 
-I use AI every day and build small tools around it to learn what actually works. One of them turns raw text into presentations, and [I wrote up what it taught me]({{ "/AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/" | relative_url }}).
+I’m obsessed with how AI is reshaping knowledge work, and what it can do for farmers. I built a tool that turns raw text into presentations, and it taught me that [AI doesn’t understand taste until you teach it]({{ "/AI_Doesnt_Understand_Taste_You_Have_to_Teach_It/" | relative_url }}).
