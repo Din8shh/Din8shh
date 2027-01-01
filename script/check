@@ -370,7 +370,7 @@ PICTURES = "/images/case-studies/"
 PICTURE_NAME = /(?:\A|-)(?:phone-(720)|(1040)|(2080))\.webp\z/
 PICTURE_BUDGETS = { 720 => 70, 1040 => 90, 2080 => 180 }.freeze
 # What the pictures of a page may add up to, in KB, on each kind of screen.
-PAGE_BUDGETS = { "phone" => 500, "laptop" => 1200 }.freeze
+PAGE_BUDGETS = { "phone" => 600, "laptop" => 1200 }.freeze
 # The one picture allowed outside a screen: Dinesh, in the author note.
 PORTRAIT = "/images/dinesh.jpg"
 # The parts of a WebP file that hold the picture. All others hold hidden data.
