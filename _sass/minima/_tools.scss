@@ -24,6 +24,29 @@ $on-laptop:        800px !default;
   }
 }
 
+// Small windows: phones, upright or on their side. The header scrolls away there,
+// so that a picture gets the whole screen.
+@mixin small-window {
+  @media (max-width: $on-palm), (max-height: 500px) {
+    @content;
+  }
+}
+
+// Case study pictures: the laptop version shows only where there is room for it.
+// Every other window gets the phone version, with its own markers and notes.
+// The `media` in _includes/case-study/shot.html says the same as the second one.
+@mixin laptop-pictures {
+  @media (min-width: 1000px) and (min-height: 501px) {
+    @content;
+  }
+}
+
+@mixin phone-pictures {
+  @media not all and (min-width: 1000px) and (min-height: 501px) {
+    @content;
+  }
+}
+
 // Every hover change goes through here. A mouse or trackpad gets it on hover,
 // and a keyboard gets the same on focus. A tap leaves nothing stuck.
 @mixin hover {

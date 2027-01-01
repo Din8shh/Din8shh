@@ -98,7 +98,6 @@ shots:
       desktop: [4.5, 64.4]
 
   plan:
-    stack: true
     first:
       picture: simulator
       label: At this pace

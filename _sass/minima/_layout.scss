@@ -24,6 +24,10 @@
     min-height: 64px;
   }
 
+  @include small-window {
+    position: static;
+  }
+
   // Narrow screens: title + toggle on the first row, nav on its own row below.
   @include media-query($on-palm) {
     > .wrapper {

@@ -78,14 +78,14 @@ main:focus {
   outline: 0;
 }
 
-// Jump targets stop 16px below the sticky header, which is taller on phones
-// because the navigation takes a second row.
+// Jump targets stop 16px below the sticky header. In small windows the header
+// scrolls away, so they stop 16px below the top.
 main,
 [id] {
   scroll-margin-top: 5rem;
 
-  @include media-query($on-palm) {
-    scroll-margin-top: 7.5rem;
+  @include small-window {
+    scroll-margin-top: 16px;
   }
 }
 
