@@ -25,7 +25,7 @@ Link to another post like this: [fake products]({% post_url 2024-11-17-fake-agri
 
 You can do this on GitHub: open `_posts`, choose **Add file**, then **Create new file**, and commit to `main`. The post is live a few minutes later, on the writing list, its topic page, the home page, the feed and the sitemap. If something is wrong, the check fails, GitHub emails you, and the site stays as it was. The message names the file and the field.
 
-- **Schedule it.** Give it a future date. It appears just after midnight India time on that day.
+- **Schedule it.** Give it a future date. It appears on that day, usually by early morning India time. GitHub can start the nightly runs hours late, so to publish at a time you choose, commit the post on the day itself. It is then live within a few minutes.
 - **Keep a draft.** Put it in `_drafts/` without the date in its name.
 - **Add a picture.** Put the file in `images/` and copy the line at the top of `_includes/figure.html`.
 - **Correct a live post.** Edit the file, and add `updated: 2027-01-20` if the change matters to readers. Don't rename it.
@@ -85,7 +85,7 @@ The 13 older articles and the topic pages keep the addresses they have. `test/ad
 
 ## How a change reaches the site
 
-The workflow in `.github/workflows/site.yml` builds and checks every pull request. On `main` it also publishes the site, but only when the check passes. It runs once a day at 00:05 India time too, so a post dated today appears without a push.
+The workflow in `.github/workflows/site.yml` builds and checks every pull request. On `main` it also publishes the site, but only when the check passes. It also runs three times each night, at 00:05, 02:35 and 05:35 India time, so a post dated today appears without a push. GitHub can start these runs late or skip one.
 
 This depends on one repository setting: **Settings**, **Pages**, **Build and deployment**, **Source** must read **GitHub Actions**. If it is set back to **Deploy from a branch**, GitHub builds `main` by itself and publishes it without the check, so a broken page can go live. To repair that, choose **GitHub Actions** again, then open the Actions tab, choose **Site**, and press **Run workflow** on `main`.
 

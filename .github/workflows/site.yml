@@ -6,9 +6,12 @@ on:
   push:
     branches: [main, relaunch]
   schedule:
-    # 00:05 in India, so that a post dated today goes live without a push.
-    # GitHub runs this on main only.
+    # 00:05, 02:35 and 05:35 in India, so that a post dated today goes live
+    # without a push. GitHub can start a run hours late or drop it, so there are
+    # three. The times below are in UTC. GitHub runs them on main only.
     - cron: "35 18 * * *"
+    - cron: "5 21 * * *"
+    - cron: "5 0 * * *"
   workflow_dispatch:
 
 permissions:
