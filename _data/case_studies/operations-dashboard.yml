@@ -9,7 +9,7 @@ shots:
     alt: Placeholder for a desktop screenshot with sample data.
     caption: Screenshot with sample data. Placeholder caption for a wide picture.
     desktop: [1040, 650]
-    phone: [360, 720]
+    phone: [360, 780]
     notes:
       - text: Placeholder note, ten words at most, about this part.
         desktop: [4, 9]
@@ -24,10 +24,27 @@ shots:
   picture-two:
     alt: Placeholder for a phone screenshot with sample data.
     caption: Screenshot with sample data. Placeholder caption for a phone picture.
-    phone: [360, 720]
+    phone: [360, 780]
     notes:
       - text: Placeholder note about the first part.
         phone: [6, 6]
+      - text: Placeholder note, ten words at most, about this part.
+        phone: [6, 47]
+
+  # Two phone pictures side by side. The first is the phone picture of another
+  # shot, and is hidden on a phone. Notes are for the second.
+  picture-three:
+    first:
+      picture: picture-one
+      label: Placeholder label one
+      alt: Placeholder for the first phone screenshot of a pair, with sample data.
+    label: Placeholder label two
+    alt: Placeholder for the second phone screenshot of a pair, with sample data.
+    caption: Screenshot with sample data. Placeholder caption for a pair of phone pictures.
+    phone: [360, 780]
+    notes:
+      - text: Placeholder note about the first part.
+        phone: [61, 2.6]
       - text: Placeholder note, ten words at most, about this part.
         phone: [6, 47]
 

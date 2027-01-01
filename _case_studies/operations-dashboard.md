@@ -31,6 +31,10 @@ Placeholder paragraph before the levels.
 
 {% include case-study/levels.html %}
 
+Placeholder paragraph before a pair of pictures.
+
+{% include case-study/pair.html name="picture-three" %}
+
 ## Placeholder heading
 
 Placeholder paragraph.

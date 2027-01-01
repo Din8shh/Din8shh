@@ -175,10 +175,11 @@
 
 // Sits on a picture, not on the page, so its colours are the same in both themes.
 // --x and --y are its place on the desktop picture, --px and --py on the phone one.
+// It stays 14px inside the frame, so that a small picture never cuts it off.
 .shot-mark {
   position: absolute;
-  top: var(--y);
-  left: var(--x);
+  top: clamp(14px, var(--top, var(--y)), 100% - 14px);
+  left: clamp(14px, var(--left, var(--x)), 100% - 14px);
   width: 24px;
   height: 24px;
   margin: -12px 0 0 -12px;
@@ -206,10 +207,18 @@
       }
 
       .shot-mark {
-        top: var(--py);
-        left: var(--px);
+        --top: var(--py);
+        --left: var(--px);
       }
     }
+  }
+}
+
+.shot--phone,
+.shot--pair {
+  .shot-mark {
+    --top: var(--py);
+    --left: var(--px);
   }
 }
 
@@ -217,11 +226,6 @@
   .shot-frame {
     max-width: 320px;
     margin: 0 auto;
-  }
-
-  .shot-mark {
-    top: var(--py);
-    left: var(--px);
   }
 
   // Notes and caption beside the picture, centred on it together.
@@ -239,6 +243,27 @@
       margin-top: 0;
     }
   }
+}
+
+.shot-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  gap: 24px;
+  justify-content: center;
+
+  @include media-query($on-palm) {
+    grid-template-columns: minmax(0, 300px);
+
+    .shot-first {
+      display: none;
+    }
+  }
+}
+
+.shot-label {
+  margin: 0 0 8px;
+  font: 600 14px/1.4 var(--font-sans);
+  color: var(--text-muted);
 }
 
 /**

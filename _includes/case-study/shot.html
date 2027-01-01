@@ -28,12 +28,7 @@
     {%- else %}
     <img src="{{ phone_file | relative_url }}" width="{{ shot.phone[0] }}" height="{{ shot.phone[1] }}" alt="{{ shot.alt | escape }}" loading="lazy" decoding="async">
     {%- endif %}
-    {%- for note in shot.notes %}
-    <span class="shot-mark" style="
-      {%- if note.desktop %}--x:{{ note.desktop[0] }}%;--y:{{ note.desktop[1] }}%;{% endif -%}
-      {%- if note.phone %}--px:{{ note.phone[0] }}%;--py:{{ note.phone[1] }}%{% endif -%}
-    " aria-hidden="true">{{ forloop.index }}</span>
-    {%- endfor %}
+    {% include case-study/marks.html notes=shot.notes %}
   </div>
   {% include case-study/notes.html notes=shot.notes caption=shot.caption %}
 </figure>
