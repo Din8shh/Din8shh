@@ -106,7 +106,7 @@ To check the build that gets published, run `export JEKYLL_ENV=production` first
 - a case study with a missing or wrong field, a badly formed file name, or a published date that differs from its `date`
 - a Case studies page that does not link to every study exactly once
 - a sample screen without its caption, without its data file, or with a link, form, script or main heading in it, and a data file whose study shows no sample screen
-- a case study page with "Placeholder", a draft mark such as `[GAP]`, "machine" (except in "machine learning"), a phone number, an email address or an amount in rupees
+- a case study page with "Placeholder", a draft mark such as `[GAP]`, "unit" (say "spray machine"), a phone number, an email address or an amount in rupees
 - a picture in a sample screen without `alt`, `width`, `height` or `loading="lazy"`, or that is not a WebP file in `images/case-studies/`, a wide picture without a phone version, and a screenshot outside a sample screen
 - a file in `images/case-studies/` that is too wide or too large, is a phone picture more than 820 pixels tall, holds hidden data, is not in `test/pictures.txt` with its exact fingerprint, or is not shown on the page of its study, and a page whose pictures add up to more than 600 KB on a phone or 1,200 KB on a laptop
 - the employer's name in a sample screen or in `_data/case_studies/`

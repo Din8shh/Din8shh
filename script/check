@@ -381,7 +381,7 @@ WEBP_PARTS = ["VP8X", "VP8 ", "VP8L", "ALPH"].freeze
 # What the words on these pages must not contain. Each text is read by itself,
 # because table cells side by side would join into one long number.
 STUDY_WORDS = {
-  "machine" => [/\bmachines\b|\bmachine\b(?![[:space:]-]+learning\b)/i, "say “farm mechanisation” or name the thing"],
+  "unit" => [/\bunits?\b/i, "say “spray machine” for the equipment and “farm mechanisation” for the service"],
   "placeholder" => [/placeholder/i, "put the approved words there"],
   "draft" => [/\[(?:GAP|CONFIRM|TYPICAL)\b/i, "that is a mark from a draft"],
   "phone" => [/\+[[:space:]]?91|\d(?:[[:space:]-]*\d){9,}/, "phone numbers don't belong on these pages"],
