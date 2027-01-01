@@ -99,6 +99,7 @@
 
 // An arrow after the label. It is decoration, so screen readers skip it.
 .more a {
+  display: inline-block; // One even focus ring around the label and arrow.
   white-space: nowrap;
 
   &::after {
