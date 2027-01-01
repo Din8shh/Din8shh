@@ -8,7 +8,8 @@ public. STUDY is the study's file name without `.md`. Each original is named
 after a view, which is an entry under `shots` in _data/case_studies/STUDY.yml:
 
   summary.png        a desktop screenshot, at least 2080 pixels wide
-  summary-phone.png  a phone screenshot, at least 720 pixels wide
+  summary-phone.png  a phone screenshot, at least 720 pixels wide, and at most
+                     1.14 times as tall as it is wide
 
 Any other PNG in FOLDER stops the script before it writes anything.
 
@@ -36,6 +37,8 @@ from PIL import Image, ImageCms
 ROOT = Path(__file__).resolve().parent.parent
 # Width in pixels => largest size in KB. script/check has the same numbers.
 BUDGETS = {720: 70, 1040: 90, 2080: 180}
+# The tallest a phone picture may be, to fit on the screen of a phone.
+TALLEST = {720: 820}
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
@@ -121,7 +124,7 @@ def main():
 
     out = ROOT / "images" / "case-studies" / study
     out.mkdir(parents=True, exist_ok=True)
-    over = False
+    over = too_tall = False
     lines = []
     for name, image, width in jobs:
         height = round(image.height * width / image.width)
@@ -129,12 +132,19 @@ def main():
         file = out / f"{name}-{width}.webp"
         file.write_bytes(data)
         fits = len(data) <= BUDGETS[width] * 1024
+        tall = height > TALLEST.get(width, height)
         over |= not fits
-        print(f"{'ok  ' if fits else 'OVER'}  {len(data) / 1024:6.1f} of {BUDGETS[width]} KB  {width} x {height}  {file.relative_to(ROOT)}")
+        too_tall |= tall
+        print(f"{'OVER' if not fits else 'TALL' if tall else 'ok  '}  {len(data) / 1024:6.1f} of {BUDGETS[width]} KB  {width} x {height}  {file.relative_to(ROOT)}")
         lines.append(f"{hashlib.sha256(data).hexdigest()}  {file.relative_to(ROOT)}")
     print("\nFor test/pictures.txt, once Dinesh has seen these exact files:\n")
     print("\n".join(lines))
-    sys.exit("\nscript/screenshots: a picture is over its budget. Crop it, or show less in it." if over else 0)
+    problems = []
+    if over:
+        problems.append("a picture is over its budget. Crop it, or show less in it.")
+    if too_tall:
+        problems.append(f"a phone picture is taller than {TALLEST[720]} pixels. Crop it, or show less in it.")
+    sys.exit("\n" + "\n".join(f"script/screenshots: {problem}" for problem in problems) if problems else 0)
 
 
 main()

@@ -62,7 +62,7 @@ The text starts here. Leave out the title and the facts above, because the page 
 
 Show made-up data only. Files in `_data/` are public too.
 
-For screenshots, keep the PNG originals outside this repository and run `script/screenshots FOLDER name-of-the-tool`. Name each original after its entry under `shots` in the data file: `summary.png` for a desktop, `summary-phone.png` for a phone. Any other PNG in the folder stops the script. It writes small WebP files to `images/case-studies/name-of-the-tool/`, without hidden data. Show Dinesh those exact files before you commit them, because a public repository keeps every picture in its history. Then add their lines to `test/pictures.txt`. A picture that is not on that list, or that its study's page doesn't show, can't go live.
+For screenshots, keep the PNG originals outside this repository and run `script/screenshots FOLDER name-of-the-tool`. Name each original after its entry under `shots` in the data file: `summary.png` for a desktop, `summary-phone.png` for a phone. Every desktop screenshot needs one for a phone too, and that one may be at most 1.14 times as tall as it is wide, so that it fits on the screen. Any other PNG in the folder stops the script. It writes small WebP files to `images/case-studies/name-of-the-tool/`, without hidden data. Show Dinesh those exact files before you commit them, because a public repository keeps every picture in its history. Then add their lines to `test/pictures.txt`. A picture that is not on that list, or that its study's page doesn't show, can't go live.
 
 ## Undo a change
 
@@ -107,8 +107,8 @@ To check the build that gets published, run `export JEKYLL_ENV=production` first
 - a Case studies page that does not link to every study exactly once
 - a sample screen without its caption, without its data file, or with a link, form, script or main heading in it, and a data file whose study shows no sample screen
 - a case study page with "Placeholder", a draft mark such as `[GAP]`, "machine" (except in "machine learning"), a phone number, an email address or an amount in rupees
-- a picture in a sample screen without `alt`, `width`, `height` or `loading="lazy"`, or that is not a WebP file in `images/case-studies/`, and a screenshot outside a sample screen
-- a file in `images/case-studies/` that is too wide or too large, holds hidden data, is not in `test/pictures.txt` with its exact fingerprint, or is not shown on the page of its study, and a page whose pictures add up to more than 600 KB on a phone or 1,200 KB on a laptop
+- a picture in a sample screen without `alt`, `width`, `height` or `loading="lazy"`, or that is not a WebP file in `images/case-studies/`, a wide picture without a phone version, and a screenshot outside a sample screen
+- a file in `images/case-studies/` that is too wide or too large, is a phone picture more than 820 pixels tall, holds hidden data, is not in `test/pictures.txt` with its exact fingerprint, or is not shown on the page of its study, and a page whose pictures add up to more than 600 KB on a phone or 1,200 KB on a laptop
 - the employer's name in a sample screen or in `_data/case_studies/`
 - the case study styles missing from a case study page, or loaded on any other page
 - an address in the sitemap that has no page
