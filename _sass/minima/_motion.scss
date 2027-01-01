@@ -34,6 +34,20 @@
   }
 }
 
+// Leaves wait until their stem is almost up, so none hangs in the air.
+@keyframes draw-leaf {
+  from,
+  30% {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.01;
+  }
+
+  to {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 0;
+  }
+}
+
 @include movement {
   .intro-play .home {
     // Steps of a seventh of --motion-enter, which is 60ms.
@@ -58,6 +72,10 @@
         animation: draw var(--motion-enter) var(--ease-out) backwards;
         animation-delay: calc(var(--motion-enter) * #{($group - 1) * 2} / 7);
       }
+    }
+
+    .seedlings g:nth-of-type(n + 2) path + path {
+      animation-name: draw-leaf;
     }
   }
 }

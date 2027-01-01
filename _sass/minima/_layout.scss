@@ -199,19 +199,19 @@
     margin-bottom: 8px;
   }
 
-  // The ground line is 9.5 of the drawing's 72 units above its lower edge. The
-  // margin puts that line 4px above the lower edge of the portrait.
+  // The drawing is 168 by 72 units, with its ground line 9.5 units above its lower
+  // edge. The margin puts that line 4px above the lower edge of the portrait.
   .seedlings {
-    --height: 66px;
+    --width: 154px;
     flex: 0 0 auto;
-    width: 154px;
-    height: var(--height);
-    margin-bottom: calc(4px - var(--height) * 9.5 / 72);
+    width: var(--width);
+    height: calc(var(--width) * 72 / 168);
+    margin-bottom: calc(4px - var(--width) * 9.5 / 168);
     color: var(--text-muted);
 
+    // Under 342px it gets smaller, to stay clear of the caption.
     @include media-query($on-palm) {
-      --height: 54px;
-      width: 126px;
+      --width: min(126px, 100vw - 216px);
     }
   }
 
