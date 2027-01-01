@@ -6,3 +6,23 @@
 # Add a line only after Dinesh has seen that exact file, and say so in the
 # commit message. script/screenshots prints the lines. A file that changes needs
 # a new look and a new line.
+
+97d02eae0114fe36b6a2e22846e79ada45b6e82dd731766fd4502cd8fb84801e  images/case-studies/operations-dashboard/daily-1040.webp
+c2330620ab3b0ce011e053b72b2208e030e870811590192b8cfaf92da29afdd9  images/case-studies/operations-dashboard/daily-2080.webp
+b7ce2532a45f8e7ffb9746ab616cfe19d6515eafee4cbf4ffffdf1885ebc9968  images/case-studies/operations-dashboard/daily-phone-720.webp
+9ae0ad01bc23efe1f9adbc6c7b7956ae04286feb1c357b62331049d87ea478c5  images/case-studies/operations-dashboard/focus-1040.webp
+0cd388f800050686a378b2cf9c689d0a06edc2cede9d67f70790ffac27348d59  images/case-studies/operations-dashboard/focus-2080.webp
+8d4c11638d1eae25a7c94a19a002909e8f804f1263d40ef1fe6eed87b8e970e4  images/case-studies/operations-dashboard/focus-phone-720.webp
+acee90cc3c211b4e2aa555becff0352db8cd6c901adb4d7dd1b2f0fc4ad5fdb5  images/case-studies/operations-dashboard/map-1040.webp
+b94ac1e952c154c90a3c7713c4baa7eceaad4712880b238c130f0aad0350370d  images/case-studies/operations-dashboard/map-2080.webp
+d1937907ed7d705a1685d6289902542d4b47c6186736a8647b468adbae0b826c  images/case-studies/operations-dashboard/map-phone-720.webp
+7e6f6db8c84d052dbb16fbc14b3e3dc0c5c407f071e8590d19007589bea87c8b  images/case-studies/operations-dashboard/plan-phone-720.webp
+3a66c21d6650a1611e17c1cc2d2e0924db6962294d65639077bfff7da0e8c61d  images/case-studies/operations-dashboard/reasons-1040.webp
+16def482ad0c661870e4a7309758c47f128bff0b9f04a32af84673a4ed9dc3bc  images/case-studies/operations-dashboard/reasons-2080.webp
+9c2a4a6a95655e6d03372c1ae6ba1e1e12085f616ee17829265923540f4c47d7  images/case-studies/operations-dashboard/reasons-phone-720.webp
+b296fcd1967e73fa1ec7ffaafdfb4120528386e8e21417ae3bbacd444ae749a7  images/case-studies/operations-dashboard/simulator-1040.webp
+703b26c31a6f804400e6353ff1cb02e331603662b716265872b96ce3e3a19c93  images/case-studies/operations-dashboard/simulator-2080.webp
+83fcfdb50ceb0817ea4863acd524840250fcff906171047f8559be1667f885a2  images/case-studies/operations-dashboard/simulator-phone-720.webp
+f5133524474d44bf3d562ddb82873589a049ed6d262c71969b09352f2b00cb0f  images/case-studies/operations-dashboard/team-phone-720.webp
+80c9c337b4251c27bb01f0653bfc82718599f04e32345fe239ee2c694b1b58d0  images/case-studies/operations-dashboard/unit-phone-720.webp
+33aaca8899b0c4b303bbb3ae02d03a34f4ad82f575e57cb3353232319e9e5d76  images/case-studies/operations-dashboard/why-phone-720.webp
