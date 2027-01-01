@@ -1,7 +1,11 @@
 ---
 layout: default
 ---
-<article class="post case-study">
+{%- comment -%}
+  One case study. Role, When, Built with and Status come from the fields at the
+  top of the study. The pictures are includes in _includes/case-study/.
+{%- endcomment -%}
+<article class="post">
 
   <header class="post-header">
     <a class="back-link" href="{{ "/case-studies/" | relative_url }}">Case studies</a>
@@ -11,21 +15,23 @@ layout: default
     {%- endif %}
   </header>
 
-  <section class="glance" aria-labelledby="at-a-glance">
-    <h2 id="at-a-glance">At a glance</h2>
-    <dl>
-      <div><dt>Role</dt> <dd>{{ page.role | escape }}</dd></div>
-      <div><dt>When</dt> <dd>{{ page.period | escape }}</dd></div>
-      <div><dt>Built with</dt> <dd>{{ page.built_with | array_to_sentence_string | escape }}</dd></div>
-      <div><dt>Status</dt> <dd>{{ page.status | escape }}</dd></div>
-    </dl>
-  </section>
+  <h2 class="glance-heading">At a glance</h2>
+  <dl class="glance">
+    <div><dt>Role</dt> <dd>{{ page.role | escape }}</dd></div>
+    <div><dt>When</dt> <dd>{{ page.period | escape }}</dd></div>
+    <div><dt>Built with</dt> <dd>{{ page.built_with | array_to_sentence_string | escape }}</dd></div>
+    <div><dt>Status</dt> <dd>{{ page.status | escape }}</dd></div>
+  </dl>
 
   <div class="post-content">
     {{ content }}
   </div>
 
 </article>
+
+<hr class="end-rule">
+
+{% include author-note.html %}
 
 <p class="link-row exit-links">
   <a href="{{ "/case-studies/" | relative_url }}">All case studies</a>
