@@ -210,6 +210,10 @@
         --top: var(--py);
         --left: var(--px);
       }
+
+      .not-on-phone {
+        display: none;
+      }
     }
   }
 }
@@ -253,10 +257,13 @@
 
   @include media-query($on-palm) {
     grid-template-columns: minmax(0, 300px);
+  }
 
-    .shot-first {
-      display: none;
-    }
+  // A cropped pair shows the top of both pictures.
+  img {
+    aspect-ratio: var(--crop, auto);
+    object-fit: cover;
+    object-position: top;
   }
 }
 

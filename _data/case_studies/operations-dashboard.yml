@@ -2,7 +2,8 @@
 # Everything shown is made up. Notes appear in this order, numbered from 1.
 #
 # A note's `desktop` and `phone` say where its marker sits on that picture:
-# [from the left, from the top], in per cent.
+# [from the left, from the top], in per cent. A note without `phone` is left out
+# on phones, so such notes come last.
 
 shots:
   picture-one:
@@ -19,7 +20,6 @@ shots:
         phone: [6, 12]
       - text: Placeholder note about the third part.
         desktop: [52, 42]
-        phone: [6, 47]
 
   picture-two:
     alt: Placeholder for a phone screenshot with sample data.
@@ -32,7 +32,7 @@ shots:
         phone: [6, 47]
 
   # Two phone pictures side by side. The first is the phone picture of another
-  # shot, and is hidden on a phone. Notes are for the second.
+  # shot. Notes are for the second. `crop` shows only the top of both.
   picture-three:
     first:
       picture: picture-one
@@ -42,6 +42,7 @@ shots:
     alt: Placeholder for the second phone screenshot of a pair, with sample data.
     caption: Screenshot with sample data. Placeholder caption for a pair of phone pictures.
     phone: [360, 780]
+    crop: [360, 590]
     notes:
       - text: Placeholder note about the first part.
         phone: [61, 2.6]

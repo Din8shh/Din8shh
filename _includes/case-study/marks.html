@@ -3,7 +3,7 @@
   the corner the note names, and screen readers skip them.
 {%- endcomment -%}
 {%- for note in include.notes %}
-    <span class="shot-mark" style="
+    <span class="shot-mark{% if note.phone == nil %} not-on-phone{% endif %}" style="
       {%- if note.desktop %}--x:{{ note.desktop[0] }}%;--y:{{ note.desktop[1] }}%;{% endif -%}
       {%- if note.phone %}--px:{{ note.phone[0] }}%;--py:{{ note.phone[1] }}%{% endif -%}
     " aria-hidden="true">{{ forloop.index }}</span>

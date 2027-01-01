@@ -1,13 +1,16 @@
 {%- comment -%}
   Two phone screenshots side by side, each with a label above it, then the notes
-  and the caption. The markers are on the second picture. Phones show only that
-  one, because their readers have met the first picture higher up.
+  and the caption. The markers are on the second picture. On a phone the second
+  picture sits under the first.
 
   {% raw %}{% include case-study/pair.html name="team" %}{% endraw %}
 
   The entry under `shots` in the study's data file is like a phone shot, with a
-  `label`. It also has `first`: the name of an earlier shot as `picture`, and the
-  `label` and `alt` that its phone picture takes here.
+  `label`. It also has `first`: the name of another shot as `picture`, and the
+  `label` and `alt` that its phone picture takes here. If no figure of its own
+  shows that shot, its entry needs only its `phone` size. `crop` is optional: the
+  part to show of both pictures, from the top, as [width, height]. Marker
+  positions are then in per cent of that part.
 {%- endcomment -%}
 {%- assign shots = site.data.case_studies[page.slug].shots -%}
 {%- assign shot = shots[include.name] -%}
@@ -15,9 +18,9 @@
 {%- capture folder %}/images/case-studies/{{ page.slug }}/{% endcapture -%}
 {%- capture first_file %}{{ folder }}{{ shot.first.picture }}-phone-720.webp{% endcapture -%}
 {%- capture second_file %}{{ folder }}{{ include.name }}-phone-720.webp{% endcapture -%}
-<figure class="shot shot--pair sample-screen">
+<figure class="shot shot--pair sample-screen"{% if shot.crop %} style="--crop:{{ shot.crop[0] }}/{{ shot.crop[1] }}"{% endif %}>
   <div class="shot-pair">
-    <div class="shot-first">
+    <div>
       <p class="shot-label">{{ shot.first.label | escape }}</p>
       <div class="shot-frame">
         <img src="{{ first_file | relative_url }}" width="{{ first.phone[0] }}" height="{{ first.phone[1] }}" alt="{{ shot.first.alt | escape }}" loading="lazy" decoding="async">

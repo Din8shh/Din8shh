@@ -9,7 +9,8 @@
 
   A shot with `desktop` sizes is shown wide. If it has `phone` sizes too, phones
   get that picture instead. A shot with only `phone` sizes is shown small, with
-  its notes beside it. Each note gives its marker as [left, top] in per cent.
+  its notes beside it. Each note gives its marker as [left, top] in per cent, as
+  `desktop` and `phone`. A note without `phone` shows on the wide picture only.
 {%- endcomment -%}
 {%- assign shot = site.data.case_studies[page.slug].shots[include.name] -%}
 {%- capture base %}/images/case-studies/{{ page.slug }}/{{ include.name }}{% endcapture -%}
@@ -30,5 +31,5 @@
     {%- endif %}
     {% include case-study/marks.html notes=shot.notes %}
   </div>
-  {% include case-study/notes.html notes=shot.notes caption=shot.caption %}
+  {% include case-study/notes.html notes=shot.notes caption=shot.caption wide=shot.desktop %}
 </figure>
