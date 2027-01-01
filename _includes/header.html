@@ -6,6 +6,7 @@
       <a class="page-link" href="{{ "/about/" | relative_url }}"{% if page.url == "/about/" %} aria-current="page"{% endif %}>about</a>
       {%- comment -%} Writing also stands for its topic pages and articles. {%- endcomment %}
       <a class="page-link" href="{{ "/blog/" | relative_url }}"{% if page.url == "/blog/" %} aria-current="page"{% elsif page.layout == "list" or page.layout == "post" %} aria-current="true"{% endif %}>writing</a>
+      <a class="page-link" href="{{ "/case-studies/" | relative_url }}"{% if page.layout == "case-studies" %} aria-current="page"{% elsif page.layout == "case-study" %} aria-current="true"{% endif %}>case studies</a>
     </nav>
 
     <button class="theme-toggle"
