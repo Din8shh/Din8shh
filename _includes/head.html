@@ -8,7 +8,14 @@
     The home page's title already holds the name, so nothing is added to it.
   {%- endcomment %}
   <title>{% if page.title and page.url != "/" %}{{ page.title | escape }} | {{ site.title | escape }}{% else %}{{ page.title | default: site.title | escape }}{% endif %}</title>
-  {% seo title=false %}
+  {%- comment -%}
+    The plugin escapes text for HTML, and then uses it in its JSON too, where
+    nothing turns "&amp;" back into "&". So the JSON is unescaped here.
+  {%- endcomment %}
+  {%- capture seo %}{% seo title=false %}{% endcapture %}
+  {%- assign json_tag = '<script type="application/ld+json">' %}
+  {%- assign seo = seo | split: json_tag %}
+  {{ seo[0] }}{{ json_tag }}{{ seo[1] | replace: "&quot;", '\"' | replace: "&#39;", "'" | replace: "&lt;", "\u003c" | replace: "&gt;", "\u003e" | replace: "&amp;", "&" }}
   {%- if page.url == "/" or page.url == "/about/" %}
   {% include person.html %}
   {%- endif %}

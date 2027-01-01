@@ -69,6 +69,7 @@ To check the build that gets published, run `export JEKYLL_ENV=production` first
 - a title or description that is missing or shared, or a description outside 50 to 155 characters
 - a page that counts visits twice, or not at all in a production build, or that counts them in any other build
 - a page that loads a font, image or script from another site, apart from analytics
+- a page whose data for search engines can't be read, or has HTML code such as `&amp;` in its text
 - a page without a tab icon, or without a share image of 1200 by 630 that is under 300 KB
 - a Home or About page that no longer gives the role in `_data/profile.yml`, or whose description no longer names the employer
 - a post with a missing field, an unknown topic, a badly formed file name or a date that differs from its file name
